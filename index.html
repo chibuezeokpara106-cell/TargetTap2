@@ -57,13 +57,25 @@ h1{font-size:42px;font-weight:800}
 @keyframes flash{0%{box-shadow:inset 0 0 0 3px var(--red),inset 0 0 60px rgba(230,57,70,.5)}100%{box-shadow:inset 0 0 40px rgba(0,0,0,.35)}}
 .snd{margin-top:14px;background:none;border:1px solid var(--line);color:var(--mu);border-radius:999px;padding:8px 16px;font:inherit;font-size:14px}
 @media (prefers-reduced-motion:reduce){.fx,.pt{display:none}#arena.miss{animation:none}}
+h2{margin:6px 0 12px;font-size:26px;font-weight:800;text-align:center}
+.screen.tabs{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
+.list{width:100%;max-width:420px;flex:1;min-height:0;overflow:auto}
+.row{display:flex;justify-content:space-between;padding:13px 14px;margin-bottom:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;font-variant-numeric:tabular-nums}
+.row.me{border-color:var(--cy);color:var(--cy)}
+.note{color:var(--mu);text-align:center;margin-top:30px;padding:0 20px}
+.avatar{width:84px;height:84px;border-radius:50%;background:var(--panel);border:2px solid var(--cy);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:var(--cy);margin-top:8px}
+#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:min(92vw,380px);display:none;gap:4px;padding:6px;border-radius:26px;background:rgba(18,32,61,.82);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#nav.show{display:flex}
+#nav button{flex:1;background:none;border:0;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:20px;font:inherit;font-size:12px}
+#nav button.on{background:rgba(34,211,238,.14);color:var(--cy)}
+#nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
 
 <section class="screen center on" id="s-load"><div class="sub" id="loadMsg">Signing you in…</div></section>
 
-<section class="screen center" id="s-home">
+<section class="screen center tabs" id="s-home">
   <svg class="logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e63946"/><circle cx="50" cy="50" r="37" fill="#fff"/><circle cx="50" cy="50" r="26" fill="#e63946"/><circle cx="50" cy="50" r="15" fill="#fff"/><circle cx="50" cy="50" r="7" fill="#e63946"/></svg>
   <h1>Target Tap</h1>
   <div class="sub" id="hello"></div>
@@ -79,13 +91,40 @@ h1{font-size:42px;font-weight:800}
   <div id="arena"></div>
 </section>
 
-<section class="screen center" id="s-result">
+<section class="screen center tabs" id="s-result">
   <div class="sub">Round complete</div>
   <div class="big" id="earned">+0</div>
   <div class="sub" id="hitsTxt"></div>
   <div class="bal"><b id="bal2">0</b><span>total points</span></div>
   <button class="btn" id="again">Play again</button>
 </section>
+
+<section class="screen tabs" id="s-ranks">
+  <h2>Top players</h2>
+  <div class="list" id="rankList"></div>
+</section>
+
+<section class="screen center tabs" id="s-rewards">
+  <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 13h18M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0"/></svg>
+  <h2>Rewards are coming soon</h2>
+  <div class="sub">Keep playing. Your points are saved to your account.</div>
+</section>
+
+<section class="screen tabs" id="s-profile">
+  <div class="avatar" id="avatar"></div>
+  <h2 id="pName" style="margin-bottom:2px"></h2>
+  <div class="sub" id="pUser"></div>
+  <div class="bal"><b id="pBal">0</b><span>points</span></div>
+  <div class="sub" id="pSince" style="margin-bottom:10px"></div>
+  <div class="list" id="hist"></div>
+</section>
+
+<nav id="nav">
+  <button data-t="play" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg><span>Play</span></button>
+  <button data-t="ranks"><svg viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20V9"/></svg><span>Ranks</span></button>
+  <button data-t="rewards"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 13h18M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0"/></svg><span>Rewards</span></button>
+  <button data-t="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Profile</span></button>
+</nav>
 
 <script>
 // ---- Config: your deployed Edge Function URL ----
@@ -96,7 +135,12 @@ const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#0a1428"); tg.setBackgroundColor("#0a1428"); } catch (e) {} }
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n).toLocaleString("en-US");
-const show = id => document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+const TAB = { "s-home": "play", "s-result": "play", "s-ranks": "ranks", "s-rewards": "rewards", "s-profile": "profile" };
+const show = id => {
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+  $("nav").classList.toggle("show", id in TAB);
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === TAB[id]));
+};
 const buzz = (t, k) => { try { tg.HapticFeedback[t](k); } catch (e) {} };
 
 async function api(action, body) {
@@ -130,6 +174,48 @@ async function init() {
     show("s-home");
   } catch (e) { fail("Couldn't sign you in. Reason: " + e.message); }
 }
+
+// ---- Tabs ----
+function note(box, t) { box.textContent = ""; const d = document.createElement("div"); d.className = "note"; d.textContent = t; box.appendChild(d); }
+function row(l, r, me) {
+  const d = document.createElement("div"); d.className = "row" + (me ? " me" : "");
+  const a = document.createElement("span"); a.textContent = l;
+  const b = document.createElement("span"); b.textContent = r;
+  d.append(a, b); return d;
+}
+async function loadRanks() {
+  const box = $("rankList"); note(box, "Loading…");
+  try {
+    const r = await api("leaderboard");
+    box.textContent = "";
+    if (!r.top.length) return note(box, "No players yet.");
+    r.top.forEach((p, i) => box.appendChild(row((i + 1) + ". " + p.name, fmt(p.balance) + " pts", p.me)));
+    if (r.me.rank > r.top.length) box.appendChild(row("You: #" + r.me.rank, fmt(r.me.balance) + " pts", true));
+  } catch (e) { note(box, "Couldn't load the ranks. Reason: " + e.message); }
+}
+async function loadProfile() {
+  const box = $("hist"); note(box, "Loading…");
+  try {
+    const r = await api("profile");
+    $("avatar").textContent = (r.display_name || "?").charAt(0).toUpperCase();
+    $("pName").textContent = r.display_name;
+    $("pUser").textContent = r.username ? "@" + r.username : "";
+    $("pBal").textContent = fmt(r.balance);
+    $("pSince").textContent = "Playing since " + new Date(r.created_at).toLocaleDateString(undefined, { month: "short", year: "numeric" });
+    box.textContent = "";
+    if (!r.history.length) return note(box, "No rounds yet. Play one to start your history.");
+    r.history.forEach(h => box.appendChild(row("+" + fmt(h.amount) + " pts",
+      new Date(h.created_at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))));
+  } catch (e) { note(box, "Couldn't load your profile. Reason: " + e.message); }
+}
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
+  buzz("selectionChanged");
+  const t = b.dataset.t;
+  if (t === "play") show("s-home");
+  if (t === "ranks") { show("s-ranks"); loadRanks(); }
+  if (t === "rewards") show("s-rewards");
+  if (t === "profile") { show("s-profile"); loadProfile(); }
+});
 
 // ---- Sound and hit effects ----
 let soundOn = true;
@@ -237,7 +323,7 @@ async function end() {
     await showRewardedAd();
     $("earned").textContent = "+" + fmt(r.earned);
     $("hitsTxt").textContent = r.hits + (r.hits === 1 ? " target hit" : " targets hit");
-    $("bal2").textContent = fmt(r.balance);
+    $("bal2").textContent = fmt(r.balance); $("bal").textContent = fmt(r.balance);
     sEnd(); show("s-result");
   } catch (e) { fail("Couldn't save this round. Check your connection and try again."); }
 }
