@@ -156,6 +156,16 @@ function fx(x, y, s) {
   p.style.cssText = `left:${x + s / 2 - 14}px;top:${y - 6}px`;
   $("arena").append(r, p); setTimeout(() => { r.remove(); p.remove(); }, 650);
 }
+// iPhone only allows audio after a tap or click, so unlock it on the first one.
+function unlock() {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+    const src = ac.createBufferSource(); src.buffer = ac.createBuffer(1, 1, 22050);
+    src.connect(ac.destination); src.start(0);
+  } catch (e) {}
+}
+["touchend", "click"].forEach(ev => document.addEventListener(ev, unlock, { passive: true }));
 function drawSnd() { $("snd").textContent = soundOn ? "Sound on" : "Sound off"; }
 $("snd").onclick = () => {
   soundOn = !soundOn;
