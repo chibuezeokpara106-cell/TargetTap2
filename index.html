@@ -69,6 +69,9 @@ h2{margin:6px 0 12px;font-size:26px;font-weight:800;text-align:center}
 #nav button{flex:1;background:none;border:0;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:20px;font:inherit;font-size:12px}
 #nav button.on{background:rgba(34,211,238,.14);color:var(--cy)}
 #nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.daily{width:100%;max-width:300px;margin-top:14px;padding:13px 16px;border-radius:16px;border:1px solid var(--cy);background:rgba(34,211,238,.1);color:var(--cy);font:inherit;font-size:16px;font-weight:700}
+.daily:disabled{border-color:var(--line);background:var(--panel);color:var(--mu);font-weight:500}
+.daily[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -81,6 +84,7 @@ h2{margin:6px 0 12px;font-size:26px;font-weight:800;text-align:center}
   <div class="sub" id="hello"></div>
   <div class="bal"><b id="bal">0</b><span>points</span></div>
   <button class="btn" id="play">Play</button>
+  <button class="daily" id="daily" hidden></button>
   <div class="chips"><span>20 seconds</span><span>3 lives</span><span>10 points per hit</span></div>
   <button class="snd" id="snd"></button>
 </section>
@@ -171,9 +175,29 @@ async function init() {
     const me = await api("auth");
     $("hello").textContent = "Hi, " + me.display_name;
     $("bal").textContent = fmt(me.balance);
-    show("s-home");
+    show("s-home"); loadDaily();
   } catch (e) { fail("Couldn't sign you in. Reason: " + e.message); }
 }
+
+// ---- Daily bonus ----
+async function loadDaily() {
+  const b = $("daily");
+  try {
+    const r = await api("daily_status");
+    b.hidden = false;
+    if (r.available) { b.disabled = false; b.textContent = "Claim daily bonus: +" + r.next_bonus; }
+    else { b.disabled = true; b.textContent = "Claimed today · " + r.streak + (r.streak === 1 ? " day" : " days") + " streak · tomorrow +" + r.next_bonus; }
+  } catch (e) { b.hidden = true; }
+}
+$("daily").onclick = async () => {
+  const b = $("daily"); b.disabled = true;
+  try {
+    const r = await api("daily_claim");
+    $("bal").textContent = fmt(r.balance);
+    buzz("notificationOccurred", "success");
+  } catch (e) {}
+  loadDaily();
+};
 
 // ---- Tabs ----
 function note(box, t) { box.textContent = ""; const d = document.createElement("div"); d.className = "note"; d.textContent = t; box.appendChild(d); }
@@ -211,7 +235,7 @@ async function loadProfile() {
 document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
   buzz("selectionChanged");
   const t = b.dataset.t;
-  if (t === "play") show("s-home");
+  if (t === "play") { show("s-home"); loadDaily(); }
   if (t === "ranks") { show("s-ranks"); loadRanks(); }
   if (t === "rewards") show("s-rewards");
   if (t === "profile") { show("s-profile"); loadProfile(); }
