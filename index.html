@@ -281,7 +281,7 @@ $("play").onclick = $("again").onclick = async () => {
     st = { id: round_id, hits: 0, lives: LIVES, t0: performance.now(), over: false };
     $("arena").textContent = ""; drawHud(); show("s-game");
     st.tick = setInterval(tick, 80); spawn(350);
-  } catch (e) { fail(LIMITS[e.message] || "Couldn't start a round. Check your connection and try again."); }
+  } catch (e) { fail(LIMITS[e.message] || "Couldn't start a round. Reason: " + e.message); }
 };
 
 function tick() {
