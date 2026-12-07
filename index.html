@@ -49,6 +49,14 @@ h1{font-size:42px;font-weight:800}
 #arena{background-color:#0b172e;background-image:radial-gradient(#1b2d52 1.2px,transparent 1.2px);background-size:26px 26px;box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
 .tg svg{filter:drop-shadow(0 0 10px rgba(230,57,70,.45))}
 .big{font-size:64px;text-shadow:0 0 24px rgba(34,211,238,.35)}
+.fx{position:absolute;pointer-events:none;border-radius:50%;border:3px solid var(--cy);animation:burst .45s ease-out forwards}
+@keyframes burst{from{transform:scale(.4);opacity:.9}to{transform:scale(1.9);opacity:0}}
+.pt{position:absolute;pointer-events:none;font-weight:800;font-size:22px;color:var(--cy);text-shadow:0 0 10px rgba(34,211,238,.6);animation:rise .6s ease-out forwards}
+@keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-46px);opacity:0}}
+#arena.miss{animation:flash .35s ease-out}
+@keyframes flash{0%{box-shadow:inset 0 0 0 3px var(--red),inset 0 0 60px rgba(230,57,70,.5)}100%{box-shadow:inset 0 0 40px rgba(0,0,0,.35)}}
+.snd{margin-top:14px;background:none;border:1px solid var(--line);color:var(--mu);border-radius:999px;padding:8px 16px;font:inherit;font-size:14px}
+@media (prefers-reduced-motion:reduce){.fx,.pt{display:none}#arena.miss{animation:none}}
 </style>
 </head>
 <body>
@@ -62,6 +70,7 @@ h1{font-size:42px;font-weight:800}
   <div class="bal"><b id="bal">0</b><span>points</span></div>
   <button class="btn" id="play">Play</button>
   <div class="chips"><span>20 seconds</span><span>3 lives</span><span>10 points per hit</span></div>
+  <button class="snd" id="snd"></button>
 </section>
 
 <section class="screen" id="s-game">
@@ -122,6 +131,39 @@ async function init() {
   } catch (e) { fail("Couldn't sign you in. Reason: " + e.message); }
 }
 
+// ---- Sound and hit effects ----
+let soundOn = true;
+try { soundOn = localStorage.getItem("tt_sound") !== "off"; } catch (e) {}
+let ac = null;
+function tone(f1, f2, dur, type, vol) {
+  if (!soundOn) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+const sHit = () => tone(700, 1100, .1, "sine", .18);
+const sMiss = () => tone(220, 90, .28, "sawtooth", .12);
+const sEnd = () => tone(520, 880, .35, "triangle", .16);
+function fx(x, y, s) {
+  const r = document.createElement("div"); r.className = "fx";
+  r.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px`;
+  const p = document.createElement("div"); p.className = "pt"; p.textContent = "+" + PTS;
+  p.style.cssText = `left:${x + s / 2 - 14}px;top:${y - 6}px`;
+  $("arena").append(r, p); setTimeout(() => { r.remove(); p.remove(); }, 650);
+}
+function drawSnd() { $("snd").textContent = soundOn ? "Sound on" : "Sound off"; }
+$("snd").onclick = () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem("tt_sound", soundOn ? "on" : "off"); } catch (e) {}
+  drawSnd(); if (soundOn) sHit();
+};
+drawSnd();
+
 // ---- Round ----
 const BULL = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e63946"/><circle cx="50" cy="50" r="37" fill="#fff"/><circle cx="50" cy="50" r="26" fill="#e63946"/><circle cx="50" cy="50" r="15" fill="#fff"/><circle cx="50" cy="50" r="7" fill="#e63946"/></svg>';
 let st = null;
@@ -153,20 +195,22 @@ function spawn(delay) {
     const a = $("arena").getBoundingClientRect(), s = 72;
     const el = document.createElement("div");
     el.className = "tg"; el.innerHTML = BULL;
-    el.style.cssText = `left:${Math.random() * (a.width - s)}px;top:${Math.random() * (a.height - s)}px;width:${s}px;height:${s}px`;
+    const x = Math.random() * (a.width - s), y = Math.random() * (a.height - s);
+    el.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px`;
     const life = Math.max(650, 1300 - st.hits * 25);
     el.style.animationDuration = life + "ms";
     let done = false;
     const exp = setTimeout(() => {
       if (done || st.over) return;
-      done = true; el.remove(); buzz("notificationOccurred", "error");
+      done = true; el.remove(); buzz("notificationOccurred", "error"); sMiss();
+      const ar = $("arena"); ar.classList.remove("miss"); void ar.offsetWidth; ar.classList.add("miss");
       st.lives--; drawHud();
       if (st.lives <= 0) end(); else spawn(150 + Math.random() * 150);
     }, life);
     el.addEventListener("pointerdown", e => {
       e.preventDefault();
       if (done || st.over) return;
-      done = true; clearTimeout(exp); el.remove(); buzz("impactOccurred", "light");
+      done = true; clearTimeout(exp); el.remove(); buzz("impactOccurred", "light"); sHit(); fx(x, y, s);
       st.hits++; drawHud(); spawn(120 + Math.random() * 180);
     });
     $("arena").appendChild(el);
@@ -184,7 +228,7 @@ async function end() {
     $("earned").textContent = "+" + fmt(r.earned);
     $("hitsTxt").textContent = r.hits + (r.hits === 1 ? " target hit" : " targets hit");
     $("bal2").textContent = fmt(r.balance);
-    show("s-result");
+    sEnd(); show("s-result");
   } catch (e) { fail("Couldn't save this round. Check your connection and try again."); }
 }
 
