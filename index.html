@@ -260,6 +260,12 @@ $("snd").onclick = () => {
 };
 drawSnd();
 
+const LIMITS = {
+  too_fast: "Slow down a little. Try again in a couple of seconds.",
+  round_in_progress: "A round is still running. Wait a few seconds and try again.",
+  daily_limit: "You've reached today's round limit. Come back tomorrow for more."
+};
+
 // ---- Round ----
 const BULL = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e63946"/><circle cx="50" cy="50" r="37" fill="#fff"/><circle cx="50" cy="50" r="26" fill="#e63946"/><circle cx="50" cy="50" r="15" fill="#fff"/><circle cx="50" cy="50" r="7" fill="#e63946"/></svg>';
 let st = null;
@@ -275,7 +281,7 @@ $("play").onclick = $("again").onclick = async () => {
     st = { id: round_id, hits: 0, lives: LIVES, t0: performance.now(), over: false };
     $("arena").textContent = ""; drawHud(); show("s-game");
     st.tick = setInterval(tick, 80); spawn(350);
-  } catch (e) { fail("Couldn't start a round. Check your connection and try again."); }
+  } catch (e) { fail(LIMITS[e.message] || "Couldn't start a round. Check your connection and try again."); }
 };
 
 function tick() {
