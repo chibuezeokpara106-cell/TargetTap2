@@ -99,12 +99,16 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 .home-cta .btn{max-width:none}
 .home-foot{display:flex;align-items:center;justify-content:center;gap:7px;color:#788aa4;font-size:11px;margin-top:11px}
 .home-foot i{width:4px;height:4px;background:#52677f;border-radius:50%}
+.welcome-line{font-size:14px;color:#a7b8cc;font-weight:650;margin:0 0 13px;letter-spacing:-.15px}
+.balance-card.bonus-pop{animation:bonusPop .65s ease}
+@keyframes bonusPop{0%{transform:scale(1)}35%{transform:scale(1.018);box-shadow:0 0 0 4px rgba(255,198,109,.12),0 18px 48px rgba(0,0,0,.25)}100%{transform:scale(1)}}
 /* Game */
 #s-game{overflow:hidden}
 .hud{width:100%;max-width:520px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:8px 0 2px}
 .hud .lives{color:var(--red);font-size:17px;letter-spacing:3px}
 .hud .dim{opacity:.22}
 .hud .score{font-size:34px;font-weight:850;letter-spacing:-1px;font-variant-numeric:tabular-nums;text-align:center;min-width:80px}
+.hud-center{display:flex;flex-direction:column;align-items:center;gap:1px}.combo{font-size:10px;font-weight:850;letter-spacing:1px;color:var(--gold);min-height:13px;opacity:0;transform:translateY(3px);transition:opacity .16s,transform .16s}.combo.on{opacity:1;transform:translateY(0)}
 .hud .time{justify-self:end;color:#b3c1d5;font-size:14px;font-weight:750;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:8px 11px}
 .bar{width:100%;max-width:520px;height:5px;background:rgba(255,255,255,.07);border-radius:8px;margin:13px 0 15px;overflow:hidden}
 .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--cyan2),#7cf0ef);border-radius:8px;box-shadow:0 0 12px rgba(85,229,242,.4)}
@@ -115,6 +119,8 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 .fx{position:absolute;pointer-events:none;border-radius:50%;border:2px solid var(--cyan);animation:burst .45s ease-out forwards}
 @keyframes burst{from{transform:scale(.4);opacity:.9}to{transform:scale(1.8);opacity:0}}
 .pt{position:absolute;pointer-events:none;font-weight:850;font-size:19px;color:var(--cyan);text-shadow:0 2px 10px rgba(0,0,0,.5);animation:rise .6s ease-out forwards}
+.combo-pop{position:absolute;pointer-events:none;z-index:4;font-size:12px;font-weight:900;letter-spacing:1px;color:var(--gold);text-shadow:0 2px 12px rgba(0,0,0,.7);animation:comboRise .72s ease-out forwards}
+@keyframes comboRise{from{transform:translateY(0) scale(.85);opacity:0}20%{opacity:1}to{transform:translateY(-34px) scale(1.08);opacity:0}}
 @keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-44px);opacity:0}}
 #arena.miss{animation:flash .35s ease-out}
 @keyframes flash{0%{box-shadow:inset 0 0 0 2px var(--red),inset 0 0 50px rgba(230,57,70,.3)}100%{box-shadow:inset 0 0 0 1px transparent}}
@@ -123,6 +129,10 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 .result-mark{width:68px;height:68px;display:grid;place-items:center;border-radius:22px;background:rgba(85,229,242,.1);border:1px solid rgba(85,229,242,.18);color:var(--cyan);margin-bottom:5px}
 .result-mark svg{width:32px;height:32px}
 .big{font-size:58px;font-weight:850;color:var(--cyan);letter-spacing:-2px;line-height:1.05;text-shadow:0 8px 28px rgba(32,185,208,.12)}
+.result-stats{width:100%;max-width:330px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:2px 0 5px}
+.result-stat{padding:11px 5px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025)}
+.result-stat b{display:block;font-size:19px;font-weight:850;color:var(--tx);font-variant-numeric:tabular-nums}
+.result-stat span{display:block;margin-top:4px;font-size:9px;color:var(--mu);font-weight:750;letter-spacing:.5px;text-transform:uppercase}
 #s-result .bal{width:100%;max-width:330px;text-align:center;padding:17px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.035);margin:7px 0 10px}
 #s-result .bal b,#s-profile .bal b{font-size:34px;letter-spacing:-1.3px}
 #s-result .bal span,#s-profile .bal span{font-size:11px}
@@ -150,6 +160,11 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 #s-profile .bal{text-align:center;margin:20px 0 14px;padding:17px;border-radius:19px;background:linear-gradient(145deg,rgba(20,40,59,.9),rgba(15,28,45,.9));border:1px solid rgba(85,229,242,.13)}
 #s-profile .list{flex:none;max-height:42vh}
 #s-profile .section-title{max-width:480px;margin:0 0 10px}
+.profile-stats{width:100%;max-width:480px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:3px 0 19px}
+.profile-stat{min-width:0;padding:13px 8px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.03);text-align:center}
+.profile-stat b{display:block;font-size:20px;font-weight:850;letter-spacing:-.6px;font-variant-numeric:tabular-nums;color:var(--tx)}
+.profile-stat span{display:block;margin-top:5px;font-size:9px;line-height:1.3;letter-spacing:.7px;color:var(--mu);font-weight:750;text-transform:uppercase}
+.local-caption{width:100%;max-width:480px;text-align:center;color:#71839b;font-size:10px;margin:-12px 0 17px}
 .profile-meta{display:flex;align-items:center;justify-content:center;gap:7px;color:#8fa1b9;font-size:11px;margin-top:9px}
 .profile-meta:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--cyan)}
 /* Bottom navigation */
@@ -198,6 +213,7 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
     </div>
   </div>
   <div class="home-wrap">
+    <div class="welcome-line" id="welcomeLine">Welcome back. Ready to play?</div>
     <div class="hero">
       <div class="balance-card">
         <div class="balance-head"><span class="balance-label">YOUR POINTS BALANCE</span><span class="balance-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> TOTAL EARNED</span></div>
@@ -219,7 +235,7 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 </section>
 
 <section class="screen" id="s-game">
-  <div class="hud"><span class="lives" id="lives"></span><span class="score" id="score">0</span><span class="time" id="time">20.0</span></div>
+  <div class="hud"><span class="lives" id="lives"></span><div class="hud-center"><span class="score" id="score">0</span><span class="combo" id="combo">COMBO ×2</span></div><span class="time" id="time">20.0</span></div>
   <div class="bar"><i id="barfill"></i></div>
   <div id="arena"></div>
 </section>
@@ -229,6 +245,7 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
   <div class="eyebrow">ROUND COMPLETE</div>
   <div class="big" id="earned">+0</div>
   <div class="muted" id="hitsTxt"></div>
+  <div class="result-stats" id="resultStats"></div>
   <div class="bal"><b id="bal2">0</b><span>YOUR TOTAL POINTS</span></div>
   <button class="btn" id="again">Play again <span aria-hidden="true">→</span></button>
 </section>
@@ -254,6 +271,8 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
   <div class="sub" id="pUser"></div>
   <div class="profile-meta" id="pSince"></div>
   <div class="bal"><b id="pBal">0</b><span>POINTS BALANCE</span></div>
+  <div class="profile-stats"><div class="profile-stat"><b id="localRounds">0</b><span>Rounds played</span></div><div class="profile-stat"><b id="localBest">0</b><span>Best score</span></div><div class="profile-stat"><b id="localCombo">0</b><span>Best combo</span></div></div>
+  <div class="local-caption">Personal stats saved on this device</div>
   <div class="section-title"><strong>Recent activity</strong><span>ROUND HISTORY</span></div>
   <div class="list" id="hist"></div>
 </section>
@@ -303,12 +322,33 @@ function fail(msg) {
   b.onclick = init; $("loadMsg").append(p, b);
 }
 
+const LOCAL_KEY = "tt_local_stats_v1";
+function readLocalStats() {
+  const empty = { rounds: 0, best: 0, bestCombo: 0 };
+  try { return Object.assign(empty, JSON.parse(localStorage.getItem(LOCAL_KEY) || "{}")); }
+  catch (e) { return empty; }
+}
+function saveLocalRound(score, combo) {
+  const v = readLocalStats(); v.rounds++; v.best = Math.max(v.best, score); v.bestCombo = Math.max(v.bestCombo, combo);
+  try { localStorage.setItem(LOCAL_KEY, JSON.stringify(v)); } catch (e) {}
+  return v;
+}
+function showLocalStats() {
+  const v = readLocalStats();
+  $("localRounds").textContent = fmt(v.rounds);
+  $("localBest").textContent = fmt(v.best);
+  $("localCombo").textContent = fmt(v.bestCombo);
+}
+
 async function init() {
   show("s-load"); $("loadMsg").textContent = "Signing you in…";
   if (!tg || !tg.initData) return fail("Open Target Tap from Telegram to play.");
   try {
     const me = await api("auth");
     $("bal").textContent = fmt(me.balance);
+    const firstName = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name;
+    $("welcomeLine").textContent = firstName ? "Welcome back, " + firstName + ". Ready to play?" : "Welcome back. Ready to play?";
+    showLocalStats();
     show("s-home"); loadDaily();
   } catch (e) { fail("Couldn't sign you in. Reason: " + e.message); }
 }
@@ -330,6 +370,9 @@ $("daily").onclick = async () => {
   try {
     const r = await api("daily_claim");
     $("bal").textContent = fmt(r.balance);
+    const card = document.querySelector(".balance-card");
+    card.classList.remove("bonus-pop"); void card.offsetWidth; card.classList.add("bonus-pop");
+    setTimeout(() => card.classList.remove("bonus-pop"), 700);
     buzz("notificationOccurred", "success");
     sBonus();
   } catch (e) {}
@@ -379,6 +422,7 @@ async function loadProfile() {
     $("pName").textContent = r.display_name;
     $("pUser").textContent = r.username ? "@" + r.username : "";
     $("pBal").textContent = fmt(r.balance);
+    showLocalStats();
     $("pSince").textContent = "Playing since " + new Date(r.created_at).toLocaleDateString(undefined, { month: "short", year: "numeric" });
     box.textContent = "";
     if (!r.history.length) return note(box, "No rounds yet. Play one to start your history.");
@@ -396,7 +440,7 @@ document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
   if (t === "profile") { show("s-profile"); loadProfile(); }
 });
 
-// ---- Soft, low-volume game audio ----
+// ---- Game audio ----
 // All effects are synthesized locally: no audio downloads, backend changes or added dependencies.
 let soundOn = true;
 try { soundOn = localStorage.getItem("tt_sound") !== "off"; } catch (e) {}
@@ -407,7 +451,7 @@ function getAudio() {
   ac = ac || new AudioContext();
   if (!audioBus) {
     audioBus = ac.createGain();
-    audioBus.gain.value = 0.65; // deliberately conservative master level
+    audioBus.gain.value = 0.75; // requested master volume
     audioBus.connect(ac.destination);
   }
   if (ac.state === "suspended") ac.resume();
@@ -500,12 +544,15 @@ let st = null;
 function drawHud() {
   $("score").textContent = fmt(st.hits * PTS);
   $("lives").innerHTML = "♥".repeat(st.lives) + '<span class="dim">' + "♥".repeat(LIVES - st.lives) + "</span>";
+  const combo = $("combo");
+  if (st.combo >= 2) { combo.textContent = "COMBO ×" + st.combo; combo.classList.add("on"); }
+  else { combo.textContent = ""; combo.classList.remove("on"); }
 }
 
 $("play").onclick = $("again").onclick = async () => {
   try {
     const { round_id } = await api("start");
-    st = { id: round_id, hits: 0, lives: LIVES, t0: performance.now(), over: false };
+    st = { id: round_id, hits: 0, lives: LIVES, combo: 0, bestCombo: 0, misses: 0, t0: performance.now(), over: false };
     sStart();
     $("arena").textContent = ""; drawHud(); show("s-game");
     st.tick = setInterval(tick, 80); spawn(350);
@@ -522,6 +569,7 @@ function tick() {
 function miss(R) {
   if (R.over || R !== st) return;
   buzz("notificationOccurred", "error"); sMiss();
+  R.misses++; R.combo = 0; drawHud();
   const ar = $("arena"); ar.classList.remove("miss"); void ar.offsetWidth; ar.classList.add("miss");
   R.lives--; drawHud();
   if (R.lives <= 0) end();
@@ -558,7 +606,12 @@ function spawn(delay) {
       done = true; clearTimeout(exp); el.remove(); gone();
       if (isDecoy) return miss(R);
       buzz("impactOccurred", "light"); sHit(); fx(x, y, s);
-      R.hits++; drawHud();
+      R.hits++; R.combo++; R.bestCombo = Math.max(R.bestCombo, R.combo); drawHud();
+      if (R.combo >= 2) {
+        const tag = document.createElement("div"); tag.className = "combo-pop"; tag.textContent = "×" + R.combo + " COMBO";
+        tag.style.cssText = `left:${x}px;top:${Math.max(4, y - 8)}px`; $("arena").appendChild(tag);
+        setTimeout(() => tag.remove(), 750);
+      }
     });
     $("arena").appendChild(el);
   }
@@ -579,6 +632,15 @@ async function end() {
     await showRewardedAd();
     $("earned").textContent = "+" + fmt(r.earned);
     $("hitsTxt").textContent = r.hits + (r.hits === 1 ? " target hit" : " targets hit");
+    const local = saveLocalRound(st.hits * PTS, st.bestCombo);
+    $("resultStats").innerHTML = "";
+    [["" + st.bestCombo, "Best combo"], ["" + st.misses, "Misses"], ["" + fmt(local.best), "Personal best"]].forEach(([value, label]) => {
+      const item = document.createElement("div"); item.className = "result-stat";
+      const strong = document.createElement("b"); strong.textContent = value;
+      const caption = document.createElement("span"); caption.textContent = label;
+      item.append(strong, caption); $("resultStats").appendChild(item);
+    });
+    showLocalStats();
     $("bal2").textContent = fmt(r.balance); $("bal").textContent = fmt(r.balance);
     sEnd(); show("s-result");
   } catch (e) { fail("Couldn't save this round. Check your connection and try again."); }
