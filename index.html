@@ -6,101 +6,113 @@
 <title>Target Tap</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#0a1428;--panel:#12203d;--line:#1f3358;--cy:#22d3ee;--red:#e63946;--tx:#eaf2ff;--mu:#7f93b5;
+:root{--bg:#0a1020;--surf:#101a2e;--line:rgba(255,255,255,.07);--cy:#22d3ee;--red:#e63946;--tx:#e9eefb;--mu:#6f7d99;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:var(--sans);overflow:hidden;touch-action:manipulation}
 .screen{display:none;height:100%;flex-direction:column;align-items:center;
-  padding:calc(env(safe-area-inset-top,0px) + 18px) 18px calc(env(safe-area-inset-bottom,0px) + 18px)}
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 20px calc(env(safe-area-inset-bottom,0px) + 18px)}
 .screen.on{display:flex}
+.screen.tabs{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
 .center{justify-content:center;text-align:center;gap:10px}
-h1{font-size:40px;margin:0;letter-spacing:-.5px}
-.sub{color:var(--mu);font-size:16px;max-width:300px;line-height:1.4}
-.bal{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 28px;margin:14px 0}
-.bal b{display:block;font-size:34px;color:var(--cy);font-variant-numeric:tabular-nums}
-.bal span{color:var(--mu);font-size:14px}
-.btn{background:var(--cy);color:#04141f;border:0;border-radius:14px;padding:16px 44px;font:inherit;font-size:19px;font-weight:700}
+.sub,.muted{color:var(--mu);font-size:15px;line-height:1.4;max-width:300px}
+h2{margin:6px 0 14px;font-size:22px;font-weight:700;text-align:center;letter-spacing:-.2px}
+.err{color:#ff8f98}
+.btn{width:100%;max-width:340px;background:var(--cy);color:#04141f;border:0;border-radius:16px;padding:17px;font:inherit;font-size:17px;font-weight:700}
 .btn:active{filter:brightness(.88)}
-.rules{color:var(--mu);font-size:14px;margin-top:12px}
-.big{font-size:56px;font-weight:700;color:var(--cy);font-variant-numeric:tabular-nums}
-.hud{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:20px;font-variant-numeric:tabular-nums}
-.hud .lives{color:var(--red);letter-spacing:4px}
-.hud .dim{opacity:.25}
-.bar{width:100%;height:6px;background:var(--line);border-radius:3px;margin:12px 0}
-.bar i{display:block;height:100%;width:100%;background:var(--cy);border-radius:3px}
-#arena{flex:1;width:100%;position:relative;border:1px solid var(--line);border-radius:18px;background:#0d1a33;overflow:hidden}
+.rule{color:var(--mu);font-size:13px;margin-top:12px}
+
+/* home */
+.topbar{width:100%;display:flex;justify-content:space-between;align-items:center;height:36px}
+.streak{display:flex;align-items:center;gap:5px;color:#5f7391;font-weight:700;font-size:15px}
+.streak[hidden]{display:none}
+.flame{width:22px;height:22px;fill:none;stroke:#5f7391;stroke-width:1.6;stroke-linejoin:round;transform-origin:50% 90%}
+.flame .core{display:none}
+.streak.on{color:#ffab40}
+.streak.on .flame{fill:url(#fg);stroke:none;filter:drop-shadow(0 0 6px rgba(255,140,30,.55));animation:flick 1.6s ease-in-out infinite}
+.streak.on .flame .core{display:block;fill:#ffe3a3}
+@keyframes flick{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.icon{background:none;border:0;color:var(--mu);width:36px;height:36px;padding:6px}
+.icon svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.bal{text-align:center}
+.bal b{display:block;font-size:64px;font-weight:700;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums}
+.bal span{display:block;margin-top:6px;color:var(--mu);font-size:14px}
+.pill{margin-top:16px;padding:9px 16px;border-radius:999px;border:1px solid rgba(34,211,238,.35);background:none;color:var(--cy);font:inherit;font-size:14px;font-weight:600}
+.pill:disabled{border-color:transparent;color:var(--mu);font-weight:500}
+.pill[hidden]{display:none}
+
+/* game */
+.hud{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:6px}
+.hud .lives{color:var(--red);font-size:18px;letter-spacing:3px}
+.hud .dim{opacity:.2}
+.hud .score{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;min-width:80px}
+.hud .time{justify-self:end;color:var(--mu);font-size:15px;font-variant-numeric:tabular-nums}
+.bar{width:100%;height:3px;background:var(--line);border-radius:2px;margin:12px 0}
+.bar i{display:block;height:100%;width:100%;background:var(--cy);border-radius:2px}
+#arena{flex:1;width:100%;position:relative;border:1px solid var(--line);border-radius:20px;background:var(--surf);overflow:hidden}
 .tg{position:absolute;touch-action:manipulation;animation-name:shrink;animation-timing-function:linear;animation-fill-mode:forwards}
 .tg svg{width:100%;height:100%;display:block}
 @keyframes shrink{from{transform:scale(1)}to{transform:scale(.55)}}
-.err{color:#ff8f98}
-@media (prefers-reduced-motion:reduce){.tg{animation:none}}
-body{background:radial-gradient(120% 60% at 50% 0%,#14284d 0%,var(--bg) 60%)}
-.logo{width:96px;height:96px;margin-bottom:6px;filter:drop-shadow(0 0 22px rgba(34,211,238,.35))}
-h1{font-size:42px;font-weight:800}
-.bal{width:100%;max-width:300px;border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.bal b{font-size:44px}
-.btn{width:100%;max-width:300px;box-shadow:0 8px 24px rgba(34,211,238,.28)}
-.chips{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;justify-content:center}
-.chips span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;color:var(--mu)}
-.hud{gap:8px}
-.hud>span{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 0;text-align:center;font-weight:700}
-.hud #score{color:var(--cy)}
-.bar{height:8px}
-#arena{background-color:#0b172e;background-image:radial-gradient(#1b2d52 1.2px,transparent 1.2px);background-size:26px 26px;box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
-.tg svg{filter:drop-shadow(0 0 10px rgba(230,57,70,.45))}
-.big{font-size:64px;text-shadow:0 0 24px rgba(34,211,238,.35)}
-.fx{position:absolute;pointer-events:none;border-radius:50%;border:3px solid var(--cy);animation:burst .45s ease-out forwards}
-@keyframes burst{from{transform:scale(.4);opacity:.9}to{transform:scale(1.9);opacity:0}}
-.pt{position:absolute;pointer-events:none;font-weight:800;font-size:22px;color:var(--cy);text-shadow:0 0 10px rgba(34,211,238,.6);animation:rise .6s ease-out forwards}
-@keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-46px);opacity:0}}
+.fx{position:absolute;pointer-events:none;border-radius:50%;border:2px solid var(--cy);animation:burst .45s ease-out forwards}
+@keyframes burst{from{transform:scale(.4);opacity:.9}to{transform:scale(1.8);opacity:0}}
+.pt{position:absolute;pointer-events:none;font-weight:700;font-size:20px;color:var(--cy);animation:rise .6s ease-out forwards}
+@keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-44px);opacity:0}}
 #arena.miss{animation:flash .35s ease-out}
-@keyframes flash{0%{box-shadow:inset 0 0 0 3px var(--red),inset 0 0 60px rgba(230,57,70,.5)}100%{box-shadow:inset 0 0 40px rgba(0,0,0,.35)}}
-.snd{margin-top:14px;background:none;border:1px solid var(--line);color:var(--mu);border-radius:999px;padding:8px 16px;font:inherit;font-size:14px}
-@media (prefers-reduced-motion:reduce){.fx,.pt{display:none}#arena.miss{animation:none}}
-h2{margin:6px 0 12px;font-size:26px;font-weight:800;text-align:center}
-.screen.tabs{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
+@keyframes flash{0%{box-shadow:inset 0 0 0 2px var(--red),inset 0 0 50px rgba(230,57,70,.4)}100%{box-shadow:none}}
+
+/* result, lists, profile */
+.big{font-size:64px;font-weight:700;color:var(--cy);letter-spacing:-1px}
+#s-result .bal b,#s-profile .bal b{font-size:40px;letter-spacing:-1px}
+.logo{width:56px;height:56px}
 .list{width:100%;max-width:420px;flex:1;min-height:0;overflow:auto}
-.row{display:flex;justify-content:space-between;padding:13px 14px;margin-bottom:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;font-variant-numeric:tabular-nums}
-.row.me{border-color:var(--cy);color:var(--cy)}
+.row{display:flex;justify-content:space-between;padding:15px 2px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.row.me{color:var(--cy)}
 .note{color:var(--mu);text-align:center;margin-top:30px;padding:0 20px}
-.avatar{width:84px;height:84px;border-radius:50%;background:var(--panel);border:2px solid var(--cy);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:var(--cy);margin-top:8px}
-#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:min(92vw,380px);display:none;gap:4px;padding:6px;border-radius:26px;background:rgba(18,32,61,.82);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.avatar{width:72px;height:72px;border-radius:50%;background:var(--surf);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;color:var(--cy);margin-top:6px}
+
+/* tab bar */
+#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:min(92vw,360px);display:none;padding:6px;border-radius:24px;background:rgba(16,26,46,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line)}
 #nav.show{display:flex}
-#nav button{flex:1;background:none;border:0;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:20px;font:inherit;font-size:12px}
-#nav button.on{background:rgba(34,211,238,.14);color:var(--cy)}
-#nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.daily{width:100%;max-width:300px;margin-top:14px;padding:13px 16px;border-radius:16px;border:1px solid var(--cy);background:rgba(34,211,238,.1);color:var(--cy);font:inherit;font-size:16px;font-weight:700}
-.daily:disabled{border-color:var(--line);background:var(--panel);color:var(--mu);font-weight:500}
-.daily[hidden]{display:none}
-.decoy svg{filter:drop-shadow(0 0 10px rgba(37,99,235,.6))}
+#nav button{flex:1;background:none;border:0;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;font:inherit;font-size:11px}
+#nav button.on{color:var(--cy)}
+#nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){.tg{animation:none}.fx,.pt{display:none}#arena.miss{animation:none}.streak.on .flame{animation:none}}
 </style>
 </head>
 <body>
 
 <section class="screen center on" id="s-load"><div class="sub" id="loadMsg">Signing you in…</div></section>
 
-<section class="screen center tabs" id="s-home">
-  <svg class="logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e63946"/><circle cx="50" cy="50" r="37" fill="#fff"/><circle cx="50" cy="50" r="26" fill="#e63946"/><circle cx="50" cy="50" r="15" fill="#fff"/><circle cx="50" cy="50" r="7" fill="#e63946"/></svg>
-  <h1>Target Tap</h1>
-  <div class="sub" id="hello"></div>
-  <div class="bal"><b id="bal">0</b><span>points</span></div>
+<section class="screen tabs" id="s-home">
+  <div class="topbar">
+    <div class="streak" id="streak" hidden>
+      <svg class="flame" viewBox="0 0 24 24"><defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a18"/><stop offset="1" stop-color="#ffc24a"/></linearGradient></defs>
+        <path d="M12 3c.5 3 4 5 4 9.5A4 4 0 0 1 12 21a4 4 0 0 1-4-4.5c0-2 1.1-3 2-4 .2 1.3.9 2 1.6 2.3C11.2 9.6 11 6 12 3z"/>
+        <path class="core" d="M12 21a2.2 2.2 0 0 1-2.2-2.3c0-1.2.8-1.8 1.4-2.5.3.7.7 1.1 1.2 1.3.5-.5.8-1.2.8-2 .6.8 1 1.6 1 2.7A2.2 2.2 0 0 1 12 21z"/></svg>
+      <span id="streakN">0</span>
+    </div>
+    <button class="icon" id="snd" aria-label="Sound"></button>
+  </div>
+  <div class="hero">
+    <div class="bal"><b id="bal">0</b><span>points</span></div>
+    <button class="pill" id="daily" hidden></button>
+  </div>
   <button class="btn" id="play">Play</button>
-  <button class="daily" id="daily" hidden></button>
-  <div class="chips"><span>20 seconds</span><span>3 lives</span><span>10 points per hit</span><span>Avoid blue targets</span></div>
-  <button class="snd" id="snd"></button>
+  <div class="rule">20 seconds · 3 lives · avoid blue</div>
 </section>
 
 <section class="screen" id="s-game">
-  <div class="hud"><span id="time">20.0</span><span id="score">0</span><span class="lives" id="lives"></span></div>
+  <div class="hud"><span class="lives" id="lives"></span><span class="score" id="score">0</span><span class="time" id="time">20.0</span></div>
   <div class="bar"><i id="barfill"></i></div>
   <div id="arena"></div>
 </section>
 
 <section class="screen center tabs" id="s-result">
-  <div class="sub">Round complete</div>
+  <div class="muted">Round complete</div>
   <div class="big" id="earned">+0</div>
-  <div class="sub" id="hitsTxt"></div>
-  <div class="bal"><b id="bal2">0</b><span>total points</span></div>
+  <div class="muted" id="hitsTxt"></div>
+  <div class="bal" style="margin:10px 0 14px"><b id="bal2">0</b><span>total points</span></div>
   <button class="btn" id="again">Play again</button>
 </section>
 
@@ -174,7 +186,6 @@ async function init() {
   if (!tg || !tg.initData) return fail("Open Target Tap from Telegram to play.");
   try {
     const me = await api("auth");
-    $("hello").textContent = "Hi, " + me.display_name;
     $("bal").textContent = fmt(me.balance);
     show("s-home"); loadDaily();
   } catch (e) { fail("Couldn't sign you in. Reason: " + e.message); }
@@ -182,13 +193,15 @@ async function init() {
 
 // ---- Daily bonus ----
 async function loadDaily() {
-  const b = $("daily");
+  const b = $("daily"), sk = $("streak");
   try {
     const r = await api("daily_status");
+    $("streakN").textContent = r.streak;
+    sk.hidden = false; sk.classList.toggle("on", r.streak > 0);
     b.hidden = false;
-    if (r.available) { b.disabled = false; b.textContent = "Claim daily bonus: +" + r.next_bonus; }
-    else { b.disabled = true; b.textContent = "Claimed today · " + r.streak + (r.streak === 1 ? " day" : " days") + " streak · tomorrow +" + r.next_bonus; }
-  } catch (e) { b.hidden = true; }
+    if (r.available) { b.disabled = false; b.textContent = "Claim daily bonus +" + r.next_bonus; }
+    else { b.disabled = true; b.textContent = "Next bonus tomorrow +" + r.next_bonus; }
+  } catch (e) { b.hidden = true; sk.hidden = true; }
 }
 $("daily").onclick = async () => {
   const b = $("daily"); b.disabled = true;
@@ -277,7 +290,11 @@ function unlock() {
   } catch (e) {}
 }
 ["touchend", "click"].forEach(ev => document.addEventListener(ev, unlock, { passive: true }));
-function drawSnd() { $("snd").textContent = soundOn ? "Sound on" : "Sound off"; }
+function drawSnd() {
+  $("snd").innerHTML = soundOn
+    ? '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>'
+    : '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+}
 $("snd").onclick = () => {
   soundOn = !soundOn;
   try { localStorage.setItem("tt_sound", soundOn ? "on" : "off"); } catch (e) {}
@@ -325,56 +342,45 @@ function miss(R) {
   if (R.lives <= 0) end();
 }
 
-function waveSize(h) {
-  const r = Math.random();
-  if (h < 4) return 1;
-  if (h < 12) return r < .5 ? 2 : 1;
-  return r < .4 ? 3 : 2;
-}
-
+// Targets arrive one after another, less than a second apart. The number allowed on screen grows to 6.
 function spawn(delay) {
   const R = st;
   const live = () => !R.over && R === st;
-  R.sp = setTimeout(() => {
+  R.items = [];
+  const capNow = () => Math.min(6, 2 + Math.floor(R.hits / 5));
+  function addTarget() {
+    const a = $("arena").getBoundingClientRect(), s = 66;
+    const isDecoy = R.hits >= 6 && Math.random() < .22;
+    const life = Math.max(900, 1500 - R.hits * 10) + (capNow() - 1) * 250;
+    let x, y, tries = 0;
+    do { x = Math.random() * (a.width - s); y = Math.random() * (a.height - s); tries++; }
+    while (tries < 30 && R.items.some(q => Math.abs(q.x - x) < s * 1.05 && Math.abs(q.y - y) < s * 1.05));
+    const el = document.createElement("div");
+    el.className = "tg" + (isDecoy ? " decoy" : "");
+    el.innerHTML = isDecoy ? DECOY : BULL;
+    el.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px;animation-duration:${life}ms`;
+    const item = { x, y }; R.items.push(item);
+    const gone = () => { const i = R.items.indexOf(item); if (i >= 0) R.items.splice(i, 1); };
+    let done = false;
+    const exp = setTimeout(() => {
+      if (done || !live()) return;
+      done = true; el.remove(); gone();
+      if (!isDecoy) miss(R);
+    }, life);
+    el.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      if (done || !live()) return;
+      done = true; clearTimeout(exp); el.remove(); gone();
+      if (isDecoy) return miss(R);
+      buzz("impactOccurred", "light"); sHit(); fx(x, y, s);
+      R.hits++; drawHud();
+    });
+    $("arena").appendChild(el);
+  }
+  R.sp = setTimeout(function next() {
     if (!live()) return;
-    const a = $("arena").getBoundingClientRect(), s = 68;
-    const n = waveSize(R.hits);
-    const withDecoy = R.hits >= 6 && Math.random() < .3;
-    const life = Math.max(750, 1500 - R.hits * 20) + (n - 1) * 250;
-    let pending = n;
-    const decoys = [], placed = [];
-    const resolve = () => {
-      if (--pending > 0 || !live()) return;
-      decoys.forEach(d => { clearTimeout(d.exp); d.el.remove(); });
-      spawn(300 + Math.random() * 150);
-    };
-    for (let i = 0; i < n + (withDecoy ? 1 : 0); i++) {
-      const isDecoy = i >= n;
-      let x, y, tries = 0;
-      do { x = Math.random() * (a.width - s); y = Math.random() * (a.height - s); tries++; }
-      while (tries < 30 && placed.some(q => Math.abs(q.x - x) < s * 1.1 && Math.abs(q.y - y) < s * 1.1));
-      placed.push({ x, y });
-      const el = document.createElement("div");
-      el.className = "tg" + (isDecoy ? " decoy" : "");
-      el.innerHTML = isDecoy ? DECOY : BULL;
-      el.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px;animation-duration:${life}ms`;
-      let done = false;
-      const exp = setTimeout(() => {
-        if (done || !live()) return;
-        done = true; el.remove();
-        if (!isDecoy) { miss(R); resolve(); }
-      }, life);
-      if (isDecoy) decoys.push({ el, exp });
-      el.addEventListener("pointerdown", e => {
-        e.preventDefault();
-        if (done || !live()) return;
-        done = true; clearTimeout(exp); el.remove();
-        if (isDecoy) return miss(R);
-        buzz("impactOccurred", "light"); sHit(); fx(x, y, s);
-        R.hits++; drawHud(); resolve();
-      });
-      $("arena").appendChild(el);
-    }
+    if (R.items.length < capNow()) addTarget();
+    R.sp = setTimeout(next, Math.max(350, 700 - R.hits * 10) + Math.random() * 200);
   }, delay);
 }
 
