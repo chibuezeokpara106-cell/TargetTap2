@@ -407,7 +407,7 @@ function getAudio() {
   ac = ac || new AudioContext();
   if (!audioBus) {
     audioBus = ac.createGain();
-    audioBus.gain.value = 0.42; // deliberately conservative master level
+    audioBus.gain.value = 0.65; // deliberately conservative master level
     audioBus.connect(ac.destination);
   }
   if (ac.state === "suspended") ac.resume();
