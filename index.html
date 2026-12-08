@@ -72,6 +72,7 @@ h2{margin:6px 0 12px;font-size:26px;font-weight:800;text-align:center}
 .daily{width:100%;max-width:300px;margin-top:14px;padding:13px 16px;border-radius:16px;border:1px solid var(--cy);background:rgba(34,211,238,.1);color:var(--cy);font:inherit;font-size:16px;font-weight:700}
 .daily:disabled{border-color:var(--line);background:var(--panel);color:var(--mu);font-weight:500}
 .daily[hidden]{display:none}
+.decoy svg{filter:drop-shadow(0 0 10px rgba(37,99,235,.6))}
 </style>
 </head>
 <body>
@@ -85,7 +86,7 @@ h2{margin:6px 0 12px;font-size:26px;font-weight:800;text-align:center}
   <div class="bal"><b id="bal">0</b><span>points</span></div>
   <button class="btn" id="play">Play</button>
   <button class="daily" id="daily" hidden></button>
-  <div class="chips"><span>20 seconds</span><span>3 lives</span><span>10 points per hit</span></div>
+  <div class="chips"><span>20 seconds</span><span>3 lives</span><span>10 points per hit</span><span>Avoid blue targets</span></div>
   <button class="snd" id="snd"></button>
 </section>
 
@@ -292,6 +293,7 @@ const LIMITS = {
 
 // ---- Round ----
 const BULL = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e63946"/><circle cx="50" cy="50" r="37" fill="#fff"/><circle cx="50" cy="50" r="26" fill="#e63946"/><circle cx="50" cy="50" r="15" fill="#fff"/><circle cx="50" cy="50" r="7" fill="#e63946"/></svg>';
+const DECOY = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#2563eb"/><circle cx="50" cy="50" r="37" fill="#dbeafe"/><circle cx="50" cy="50" r="26" fill="#2563eb"/><circle cx="50" cy="50" r="15" fill="#dbeafe"/><circle cx="50" cy="50" r="7" fill="#2563eb"/></svg>';
 let st = null;
 
 function drawHud() {
@@ -315,31 +317,64 @@ function tick() {
   $("barfill").style.width = (left / ROUND_MS * 100) + "%";
 }
 
+function miss(R) {
+  if (R.over || R !== st) return;
+  buzz("notificationOccurred", "error"); sMiss();
+  const ar = $("arena"); ar.classList.remove("miss"); void ar.offsetWidth; ar.classList.add("miss");
+  R.lives--; drawHud();
+  if (R.lives <= 0) end();
+}
+
+function waveSize(h) {
+  const r = Math.random();
+  if (h < 4) return 1;
+  if (h < 12) return r < .5 ? 2 : 1;
+  return r < .4 ? 3 : 2;
+}
+
 function spawn(delay) {
-  st.sp = setTimeout(() => {
-    if (st.over) return;
-    const a = $("arena").getBoundingClientRect(), s = 72;
-    const el = document.createElement("div");
-    el.className = "tg"; el.innerHTML = BULL;
-    const x = Math.random() * (a.width - s), y = Math.random() * (a.height - s);
-    el.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px`;
-    const life = Math.max(650, 1300 - st.hits * 25);
-    el.style.animationDuration = life + "ms";
-    let done = false;
-    const exp = setTimeout(() => {
-      if (done || st.over) return;
-      done = true; el.remove(); buzz("notificationOccurred", "error"); sMiss();
-      const ar = $("arena"); ar.classList.remove("miss"); void ar.offsetWidth; ar.classList.add("miss");
-      st.lives--; drawHud();
-      if (st.lives <= 0) end(); else spawn(150 + Math.random() * 150);
-    }, life);
-    el.addEventListener("pointerdown", e => {
-      e.preventDefault();
-      if (done || st.over) return;
-      done = true; clearTimeout(exp); el.remove(); buzz("impactOccurred", "light"); sHit(); fx(x, y, s);
-      st.hits++; drawHud(); spawn(120 + Math.random() * 180);
-    });
-    $("arena").appendChild(el);
+  const R = st;
+  const live = () => !R.over && R === st;
+  R.sp = setTimeout(() => {
+    if (!live()) return;
+    const a = $("arena").getBoundingClientRect(), s = 68;
+    const n = waveSize(R.hits);
+    const withDecoy = R.hits >= 6 && Math.random() < .3;
+    const life = Math.max(750, 1500 - R.hits * 20) + (n - 1) * 250;
+    let pending = n;
+    const decoys = [], placed = [];
+    const resolve = () => {
+      if (--pending > 0 || !live()) return;
+      decoys.forEach(d => { clearTimeout(d.exp); d.el.remove(); });
+      spawn(300 + Math.random() * 150);
+    };
+    for (let i = 0; i < n + (withDecoy ? 1 : 0); i++) {
+      const isDecoy = i >= n;
+      let x, y, tries = 0;
+      do { x = Math.random() * (a.width - s); y = Math.random() * (a.height - s); tries++; }
+      while (tries < 30 && placed.some(q => Math.abs(q.x - x) < s * 1.1 && Math.abs(q.y - y) < s * 1.1));
+      placed.push({ x, y });
+      const el = document.createElement("div");
+      el.className = "tg" + (isDecoy ? " decoy" : "");
+      el.innerHTML = isDecoy ? DECOY : BULL;
+      el.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px;animation-duration:${life}ms`;
+      let done = false;
+      const exp = setTimeout(() => {
+        if (done || !live()) return;
+        done = true; el.remove();
+        if (!isDecoy) { miss(R); resolve(); }
+      }, life);
+      if (isDecoy) decoys.push({ el, exp });
+      el.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        if (done || !live()) return;
+        done = true; clearTimeout(exp); el.remove();
+        if (isDecoy) return miss(R);
+        buzz("impactOccurred", "light"); sHit(); fx(x, y, s);
+        R.hits++; drawHud(); resolve();
+      });
+      $("arena").appendChild(el);
+    }
   }, delay);
 }
 
