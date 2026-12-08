@@ -144,7 +144,8 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 .logo{width:48px;height:48px}
 #s-rewards h2{margin:10px 0 0}
 .reward-note{width:100%;max-width:340px;padding:17px;border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:17px;color:#9bacc2;font-size:12px;line-height:1.55;margin-top:7px}
-.avatar{width:82px;height:82px;border-radius:27px;background:linear-gradient(145deg,#193c50,#122538);border:1px solid rgba(85,229,242,.28);display:flex;align-items:center;justify-content:center;font-size:31px;font-weight:850;color:var(--cyan);margin:4px auto 10px;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.avatar{width:86px;height:86px;flex:0 0 86px;aspect-ratio:1;border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#193c50,#122538);border:2px solid rgba(85,229,242,.34);display:flex;align-items:center;justify-content:center;font-size:31px;font-weight:850;color:var(--cyan);margin:4px auto 10px;box-shadow:0 10px 28px rgba(0,0,0,.24),0 0 0 5px rgba(85,229,242,.055)}
+.avatar img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center;border-radius:50%;}
 #s-profile h2{margin:0 0 4px}
 #s-profile .bal{text-align:center;margin:20px 0 14px;padding:17px;border-radius:19px;background:linear-gradient(145deg,rgba(20,40,59,.9),rgba(15,28,45,.9));border:1px solid rgba(85,229,242,.13)}
 #s-profile .list{flex:none;max-height:42vh}
@@ -330,6 +331,7 @@ $("daily").onclick = async () => {
     const r = await api("daily_claim");
     $("bal").textContent = fmt(r.balance);
     buzz("notificationOccurred", "success");
+    sBonus();
   } catch (e) {}
   loadDaily();
 };
@@ -352,11 +354,28 @@ async function loadRanks() {
     if (r.me.rank > r.top.length) box.appendChild(row("You: #" + r.me.rank, fmt(r.me.balance) + " pts", true));
   } catch (e) { note(box, "Couldn't load the ranks. Reason: " + e.message); }
 }
+function renderProfileAvatar(displayName) {
+  const avatar = $("avatar");
+  const initial = (displayName || "?").trim().charAt(0).toUpperCase() || "?";
+  avatar.textContent = initial;
+  const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  const photoUrl = user && typeof user.photo_url === "string" ? user.photo_url : "";
+  // Telegram only supplies photo_url in supported launch contexts; keep the initial as a safe fallback.
+  if (!/^https:\/\//i.test(photoUrl)) return;
+  const img = document.createElement("img");
+  img.alt = "Telegram profile picture";
+  img.draggable = false;
+  img.decoding = "async";
+  img.src = photoUrl;
+  img.onerror = () => { avatar.textContent = initial; };
+  avatar.textContent = "";
+  avatar.appendChild(img);
+}
 async function loadProfile() {
   const box = $("hist"); note(box, "Loading…");
   try {
     const r = await api("profile");
-    $("avatar").textContent = (r.display_name || "?").charAt(0).toUpperCase();
+    renderProfileAvatar(r.display_name);
     $("pName").textContent = r.display_name;
     $("pUser").textContent = r.username ? "@" + r.username : "";
     $("pBal").textContent = fmt(r.balance);
@@ -368,6 +387,7 @@ async function loadProfile() {
   } catch (e) { note(box, "Couldn't load your profile. Reason: " + e.message); }
 }
 document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
+  sTap();
   buzz("selectionChanged");
   const t = b.dataset.t;
   if (t === "play") { show("s-home"); loadDaily(); }
@@ -376,24 +396,66 @@ document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
   if (t === "profile") { show("s-profile"); loadProfile(); }
 });
 
-// ---- Sound and hit effects ----
+// ---- Soft, low-volume game audio ----
+// All effects are synthesized locally: no audio downloads, backend changes or added dependencies.
 let soundOn = true;
 try { soundOn = localStorage.getItem("tt_sound") !== "off"; } catch (e) {}
-let ac = null;
-function tone(f1, f2, dur, type, vol) {
+let ac = null, audioBus = null;
+function getAudio() {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return null;
+  ac = ac || new AudioContext();
+  if (!audioBus) {
+    audioBus = ac.createGain();
+    audioBus.gain.value = 0.42; // deliberately conservative master level
+    audioBus.connect(ac.destination);
+  }
+  if (ac.state === "suspended") ac.resume();
+  return ac;
+}
+function noteTone(freq, endFreq, startAt, duration, level, wave="sine") {
   if (!soundOn) return;
   try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    if (ac.state === "suspended") ac.resume();
-    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur);
+    const ctx = getAudio(); if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    const t = ctx.currentTime + (startAt || 0);
+    osc.type = wave;
+    osc.frequency.setValueAtTime(Math.max(40, freq), t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq || freq), t + duration);
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(2200, t);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, level), t + Math.min(.012, duration * .25));
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    osc.connect(filter); filter.connect(gain); gain.connect(audioBus);
+    osc.start(t); osc.stop(t + duration + .015);
   } catch (e) {}
 }
-const sHit = () => tone(700, 1100, .1, "sine", .18);
-const sMiss = () => tone(220, 90, .28, "sawtooth", .12);
-const sEnd = () => tone(520, 880, .35, "triangle", .16);
+const sTap = () => noteTone(560, 470, 0, .045, .026, "sine");
+const sStart = () => {
+  noteTone(392, 440, 0, .085, .032);
+  noteTone(523, 590, .075, .10, .028);
+};
+const sHit = () => {
+  noteTone(640, 790, 0, .075, .042, "sine");
+  noteTone(880, 1040, .035, .085, .026, "sine");
+};
+const sMiss = () => {
+  noteTone(245, 205, 0, .14, .035, "triangle");
+  noteTone(180, 155, .055, .12, .018, "sine");
+};
+const sEnd = () => {
+  noteTone(523, 560, 0, .13, .034);
+  noteTone(659, 700, .105, .14, .032);
+  noteTone(784, 880, .22, .20, .036);
+};
+const sBonus = () => {
+  noteTone(587, 620, 0, .10, .032);
+  noteTone(740, 784, .09, .12, .034);
+  noteTone(988, 1046, .19, .18, .036);
+};
 function fx(x, y, s) {
   const r = document.createElement("div"); r.className = "fx";
   r.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px`;
@@ -404,10 +466,11 @@ function fx(x, y, s) {
 // iPhone only allows audio after a tap or click, so unlock it on the first one.
 function unlock() {
   try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    if (ac.state === "suspended") ac.resume();
-    const src = ac.createBufferSource(); src.buffer = ac.createBuffer(1, 1, 22050);
-    src.connect(ac.destination); src.start(0);
+    const ctx = getAudio();
+    if (!ctx) return;
+    const src = ctx.createBufferSource(); src.buffer = ctx.createBuffer(1, 1, 22050);
+    const silent = ctx.createGain(); silent.gain.value = 0;
+    src.connect(silent); silent.connect(audioBus); src.start(0);
   } catch (e) {}
 }
 ["touchend", "click"].forEach(ev => document.addEventListener(ev, unlock, { passive: true }));
@@ -443,6 +506,7 @@ $("play").onclick = $("again").onclick = async () => {
   try {
     const { round_id } = await api("start");
     st = { id: round_id, hits: 0, lives: LIVES, t0: performance.now(), over: false };
+    sStart();
     $("arena").textContent = ""; drawHud(); show("s-game");
     st.tick = setInterval(tick, 80); spawn(350);
   } catch (e) { fail(LIMITS[e.message] || "Couldn't start a round. Reason: " + e.message); }
