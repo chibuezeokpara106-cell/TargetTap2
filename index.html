@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Target Tap</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<!-- PASTE YOUR MONETAG SDK TAG HERE (Monetag > your app > Get SDK) -->
+<script src='//libtl.com/sdk.js' data-zone='12451916' data-sdk='show_12451916'></script>
 <style>
 :root{
   color-scheme:dark;
@@ -315,7 +315,7 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 // ---- Config: your deployed Edge Function URL ----
 const CFG = { fn: "https://gdtjdmxcrrfuvgrtosbw.supabase.co/functions/v1/game" };
 const PTS = 10, ROUND_MS = 20000, LIVES = 3;
-const AD = { zone: "" };        // your Monetag MAIN zone ID, for example "1234567"
+const AD = { zone: "12451916" };        // your Monetag MAIN zone ID, for example "1234567"
 const INVITE_BASE = "";         // your Mini App link, for example "https://t.me/TargetTap2Bot/play"
 const comboPts = c => PTS + (c % 5 === 0 ? 10 : 0);   // same rule as the server
 
