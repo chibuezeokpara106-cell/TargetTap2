@@ -51,7 +51,7 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 .section-title span{font-size:11px;color:var(--mu)}
 /* Home */
 #s-home{overflow-y:auto}
-.topbar{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center;min-height:42px;margin-bottom:14px}
+.topbar{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center;min-height:42px;margin-bottom:14px;padding:7px 10px;border-radius:15px;background:radial-gradient(ellipse at 50% -18%,rgba(32,185,208,.15),transparent 48%),radial-gradient(ellipse at 100% 100%,rgba(42,74,125,.13),transparent 42%),var(--bg)}
 .brand{display:flex;align-items:center;gap:10px}
 .brand-mark{width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,rgba(85,229,242,.22),rgba(32,185,208,.06));border:1px solid rgba(85,229,242,.25);display:grid;place-items:center;color:var(--cyan);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .brand-mark svg{width:21px;height:21px}
@@ -163,17 +163,30 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 .reward-note{width:100%;max-width:340px;padding:17px;border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:17px;color:#9bacc2;font-size:12px;line-height:1.55;margin-top:7px}
 .avatar{width:86px;height:86px;flex:0 0 86px;aspect-ratio:1;border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#193c50,#122538);border:2px solid rgba(85,229,242,.34);display:flex;align-items:center;justify-content:center;font-size:31px;font-weight:850;color:var(--cyan);margin:4px auto 10px;box-shadow:0 10px 28px rgba(0,0,0,.24),0 0 0 5px rgba(85,229,242,.055)}
 .avatar img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center;border-radius:50%;}
+#s-profile{gap:0}
+#s-profile .page-head{margin:4px 0 17px}
 #s-profile h2{margin:0 0 4px}
-#s-profile .bal{text-align:center;margin:20px 0 14px;padding:17px;border-radius:19px;background:linear-gradient(145deg,rgba(20,40,59,.9),rgba(15,28,45,.9));border:1px solid rgba(85,229,242,.13)}
-#s-profile .list{flex:none;max-height:42vh}
-#s-profile .section-title{max-width:480px;margin:0 0 10px}
-.profile-stats{width:100%;max-width:480px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:3px 0 19px}
-.profile-stat{min-width:0;padding:13px 8px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.03);text-align:center}
-.profile-stat b{display:block;font-size:20px;font-weight:850;letter-spacing:-.6px;font-variant-numeric:tabular-nums;color:var(--tx)}
-.profile-stat span{display:block;margin-top:5px;font-size:9px;line-height:1.3;letter-spacing:.7px;color:var(--mu);font-weight:750;text-transform:uppercase}
-.local-caption{width:100%;max-width:480px;text-align:center;color:#71839b;font-size:10px;margin:-12px 0 17px}
+.profile-identity{width:100%;max-width:480px;display:flex;flex-direction:column;align-items:center;padding:19px 16px 17px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,rgba(20,34,55,.78),rgba(13,24,41,.82));margin-bottom:13px}
+.profile-identity .avatar{margin:0 auto 12px;width:76px;height:76px;flex-basis:76px}
+.profile-identity #pName{font-size:19px;line-height:1.25;margin:0 0 4px!important}
+.profile-identity #pUser{font-size:12px;text-align:center;line-height:1.4}
 .profile-meta{display:flex;align-items:center;justify-content:center;gap:7px;color:#8fa1b9;font-size:11px;margin-top:9px}
 .profile-meta:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--cyan)}
+.profile-overview{width:100%;max-width:480px;padding:15px;border:1px solid rgba(85,229,242,.12);border-radius:20px;background:linear-gradient(145deg,rgba(20,40,59,.68),rgba(15,28,45,.72));margin-bottom:18px}
+#s-profile .bal{text-align:center;margin:0 0 14px;padding:3px 4px 14px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
+#s-profile .bal b{font-size:32px;letter-spacing:-1.3px}
+#s-profile .bal span{font-size:10px;letter-spacing:1px}
+.profile-stats{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.profile-stat{min-width:0;padding:12px 5px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.035);text-align:center}
+.profile-stat b{display:block;font-size:19px;font-weight:850;letter-spacing:-.6px;font-variant-numeric:tabular-nums;color:var(--tx)}
+.profile-stat span{display:block;margin-top:5px;font-size:9px;line-height:1.3;letter-spacing:.45px;color:var(--mu);font-weight:750;text-transform:uppercase}
+.local-caption{width:100%;text-align:center;color:#71839b;font-size:10px;margin:9px 0 0}
+#s-profile .invite{margin:0 0 18px}
+.profile-achievements{width:100%;max-width:480px;margin:0 0 19px}
+.profile-achievements .section-title{margin:0 0 11px}
+.profile-achievements .badges{margin:0}
+#s-profile .list{flex:none;max-height:42vh}
+#s-profile .section-title{max-width:480px;margin:0 0 10px}
 /* Bottom navigation */
 #nav{
   position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 9px);
@@ -292,20 +305,26 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 
 <section class="screen tabs" id="s-profile">
   <div class="page-head"><div class="eyebrow">YOUR ACCOUNT</div><h2>Profile</h2></div>
-  <div class="avatar" id="avatar"></div>
-  <h2 id="pName" style="margin:0 0 2px"></h2>
-  <div class="sub" id="pUser"></div>
-  <div class="profile-meta" id="pSince"></div>
-  <div class="bal"><b id="pBal">0</b><span>POINTS BALANCE</span></div>
-  <div class="profile-stats"><div class="profile-stat"><b id="localRounds">0</b><span>Rounds played</span></div><div class="profile-stat"><b id="localBest">0</b><span>Best score</span></div><div class="profile-stat"><b id="localCombo">0</b><span>Best combo</span></div></div>
-  <div class="local-caption">Saved to your account</div>
+  <div class="profile-identity">
+    <div class="avatar" id="avatar"></div>
+    <h2 id="pName" style="margin:0 0 2px"></h2>
+    <div class="sub" id="pUser"></div>
+    <div class="profile-meta" id="pSince"></div>
+  </div>
+  <div class="profile-overview">
+    <div class="bal"><b id="pBal">0</b><span>POINTS BALANCE</span></div>
+    <div class="profile-stats"><div class="profile-stat"><b id="localRounds">0</b><span>Rounds played</span></div><div class="profile-stat"><b id="localBest">0</b><span>Best score</span></div><div class="profile-stat"><b id="localCombo">0</b><span>Best combo</span></div></div>
+    <div class="local-caption">Saved to your account</div>
+  </div>
   <div id="inviteBox" class="invite" hidden>
     <div class="section-title"><strong>Invite friends</strong><span id="inviteInfo"></span></div>
     <div class="muted" id="inviteText"></div>
     <button class="btn" id="inviteBtn">Invite a friend</button>
   </div>
-  <div class="section-title"><strong>Achievements</strong><span id="achCount"></span></div>
-  <div class="badges" id="badges"></div>
+  <div class="profile-achievements">
+    <div class="section-title"><strong>Achievements</strong><span id="achCount"></span></div>
+    <div class="badges" id="badges"></div>
+  </div>
   <div class="section-title"><strong>Recent activity</strong><span>ROUND HISTORY</span></div>
   <div class="list" id="hist"></div>
 </section>
