@@ -30,7 +30,8 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
   padding:calc(env(safe-area-inset-top,0px) + 18px) 20px calc(env(safe-area-inset-bottom,0px) + 22px);
   overflow-y:auto;overscroll-behavior:contain
 }
-.screen.on{display:flex}
+.screen.on{display:flex;animation:screenEnter .22s ease both}
+@keyframes screenEnter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .screen.tabs{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 112px)}
 .center{justify-content:center;text-align:center;gap:12px}
 .sub,.muted{color:var(--mu);font-size:14px;line-height:1.55;max-width:310px}
@@ -44,6 +45,8 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
   transition:transform .18s ease,filter .18s ease,box-shadow .18s ease
 }
 .btn:active,.mini:active,.icon:active{transform:scale(.97);filter:brightness(.96)}
+.btn:hover{filter:brightness(1.035);box-shadow:0 13px 32px rgba(32,185,208,.25),inset 0 1px 0 rgba(255,255,255,.5)}
+.mini:active{box-shadow:0 0 0 3px rgba(85,229,242,.12)}
 .rule{color:#8191aa;font-size:12px;margin-top:13px;letter-spacing:.15px}
 .eyebrow{font-size:10px;letter-spacing:1.7px;text-transform:uppercase;color:#8293ad;font-weight:800}
 .section-title{width:100%;display:flex;align-items:center;justify-content:space-between;margin:4px 0 13px}
@@ -102,6 +105,9 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 .home-foot{display:flex;align-items:center;justify-content:center;gap:7px;color:#788aa4;font-size:11px;margin-top:11px}
 .home-foot i{width:4px;height:4px;background:#52677f;border-radius:50%}
 .welcome-line{font-size:14px;color:#a7b8cc;font-weight:650;margin:0 0 13px;letter-spacing:-.15px}
+#s-home .balance-card{box-shadow:0 18px 44px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035)}
+#s-home .play-card{border-color:rgba(85,229,242,.13);box-shadow:0 12px 30px rgba(0,0,0,.12)}
+#s-home .home-cta .btn{min-height:60px}
 .balance-card.bonus-pop{animation:bonusPop .65s ease}
 @keyframes bonusPop{0%{transform:scale(1)}35%{transform:scale(1.018);box-shadow:0 0 0 4px rgba(255,198,109,.12),0 18px 48px rgba(0,0,0,.25)}100%{transform:scale(1)}}
 /* Game */
@@ -129,7 +135,13 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 #arena.miss{animation:flash .35s ease-out}
 @keyframes flash{0%{box-shadow:inset 0 0 0 2px var(--red),inset 0 0 50px rgba(230,57,70,.3)}100%{box-shadow:inset 0 0 0 1px transparent}}
 /* Results, ranks, rewards and profile */
-#s-result{gap:12px}
+#s-result{gap:12px;max-width:560px;margin:0 auto}
+#s-result .result-mark{box-shadow:0 10px 30px rgba(32,185,208,.12)}
+#s-result .big{margin:1px 0 2px}
+#s-result .muted{max-width:340px}
+#s-result .result-stats{max-width:360px}
+#s-result .result-stat{background:linear-gradient(145deg,rgba(22,39,61,.8),rgba(13,25,42,.7));padding:13px 6px}
+#s-result .bal{background:linear-gradient(145deg,rgba(20,36,57,.8),rgba(13,25,42,.8));border-color:rgba(85,229,242,.13)}
 .result-mark{width:68px;height:68px;display:grid;place-items:center;border-radius:22px;background:rgba(85,229,242,.1);border:1px solid rgba(85,229,242,.18);color:var(--cyan);margin-bottom:5px}
 .result-mark svg{width:32px;height:32px}
 .big{font-size:58px;font-weight:850;color:var(--cyan);letter-spacing:-2px;line-height:1.05;text-shadow:0 8px 28px rgba(32,185,208,.12)}
@@ -149,6 +161,18 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 .list{width:100%;max-width:480px;flex:1;min-height:0;overflow:auto;border:1px solid var(--line);border-radius:19px;background:rgba(15,27,45,.72);padding:5px 14px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 3px;border-bottom:1px solid rgba(166,193,226,.08);font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
 .row:last-child{border-bottom:0}
+#rankList{padding:7px 13px}
+#rankList .row{padding:15px 7px;border-radius:12px;border-bottom-color:rgba(166,193,226,.07)}
+#rankList .row:first-child{background:linear-gradient(90deg,rgba(255,198,109,.09),transparent 85%)}
+#rankList .row:nth-child(2){background:linear-gradient(90deg,rgba(190,205,225,.055),transparent 85%)}
+#rankList .row:nth-child(3){background:linear-gradient(90deg,rgba(190,130,90,.055),transparent 85%)}
+#rankList .row.me{background:rgba(85,229,242,.075);border:1px solid rgba(85,229,242,.12);padding-left:10px;padding-right:10px;margin:3px 0}
+#rankList .row span:first-child{font-weight:750}
+.rank-number{width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.055);color:#a8b8cc;font-size:11px;font-weight:850}
+#rankList .row:first-child .rank-number{color:#ffd28b;background:rgba(255,198,109,.13)}
+#rankList .row:nth-child(2) .rank-number{color:#d4deeb}
+#rankList .row:nth-child(3) .rank-number{color:#d8a27d}
+#rankList .row.me .rank-number{color:var(--cyan);background:rgba(85,229,242,.12)}
 .row span:first-child{display:flex;align-items:center;gap:10px;min-width:0}
 .row span:last-child{color:#a8b8cc;white-space:nowrap;font-size:12px}
 .row.me{color:var(--cyan)}
@@ -213,6 +237,12 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 .btn[hidden],.mini[hidden]{display:none}
 .btn.alt{background:rgba(255,198,109,.1);color:#ffd28b;border:1px solid rgba(255,198,109,.25);box-shadow:none}
 .btn:disabled,.mini:disabled{opacity:.45}
+#shopList{padding:7px 12px}
+#shopList .shop-item{padding:14px 3px;gap:12px}
+#shopList .shop-item > div:first-child{min-width:0;flex:1}
+#shopList .shop-item > div:first-child > div:first-child{font-size:13px;font-weight:750;color:var(--tx);line-height:1.35}
+#shopList .shop-item > div:first-child > div:last-child{line-height:1.45;overflow-wrap:anywhere}
+#shopList .mini{flex:0 0 auto;min-width:78px}
 .reward-card{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;max-width:480px;padding:16px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.035);margin-bottom:20px}
 .reward-card b{display:block;font-size:15px;margin-bottom:3px}
 .reward-card span{display:block;font-size:12px;color:var(--mu);line-height:1.4}
@@ -443,7 +473,12 @@ async function loadRanks() {
     const r = await api("leaderboard", { period });
     box.textContent = "";
     if (!r.top.length) return note(box, period === "week" ? "No scores this week yet. Be the first!" : "No players yet.");
-    r.top.forEach((p, i) => box.appendChild(row((i + 1) + ". " + p.name, fmt(p.balance) + " pts", p.me)));
+    r.top.forEach((p, i) => {
+      const item = row(p.name, fmt(p.balance) + " pts", p.me);
+      item.classList.add("rank-entry");
+      const place = document.createElement("span"); place.className = "rank-number"; place.textContent = String(i + 1);
+      item.firstChild.prepend(place); box.appendChild(item);
+    });
     if (r.me && r.me.rank > r.top.length) box.appendChild(row("You: #" + r.me.rank, fmt(r.me.balance) + " pts", true));
   } catch (e) { note(box, "Couldn't load the ranks. Reason: " + e.message); }
 }
@@ -781,7 +816,7 @@ async function loadShop() {
     box.textContent = "";
     if (!r.items.length) return note(box, "New rewards are coming soon.");
     r.items.forEach(it => {
-      const d = document.createElement("div"); d.className = "row";
+      const d = document.createElement("div"); d.className = "row shop-item";
       const l = document.createElement("div");
       const t = document.createElement("div"); t.textContent = it.title;
       const c = document.createElement("div"); c.style.cssText = "font-size:11px;color:var(--mu);margin-top:3px";
