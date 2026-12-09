@@ -6,6 +6,7 @@
 <title>Target Tap</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src='//libtl.com/sdk.js' data-zone='12451916' data-sdk='show_12451916'></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 <style>
 :root{
   color-scheme:dark;
@@ -257,6 +258,19 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 .invite[hidden]{display:none}
 .invite .muted{max-width:none;margin-bottom:12px;font-size:12px}
 #resultNote{min-height:18px;color:var(--gold);font-size:12px}
+.home-cta .seg{max-width:none;margin:0 0 6px}
+.mode-note{font-size:11px;color:var(--mu);text-align:center;margin:0 0 10px}
+.linkbtn{background:none;border:0;color:#71839b;font:inherit;font-size:12px;text-decoration:underline;margin:8px 0 4px;padding:8px}
+.tg.gold svg{filter:drop-shadow(0 0 8px rgba(255,198,109,.65))}
+.tg.heart svg{filter:drop-shadow(0 0 8px rgba(255,107,150,.6))}
+#s-admin{overflow-y:auto}
+#s-admin .list{flex:none;max-height:none;overflow:visible}
+.admin-grid{width:100%;max-width:480px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:18px}
+.stat-card{padding:13px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+.stat-card b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.stat-card span{display:block;margin-top:3px;font-size:10px;color:var(--mu);letter-spacing:.5px;text-transform:uppercase}
+.admin-row{width:100%;max-width:480px;display:flex;gap:8px;margin-bottom:18px}
+.admin-row input{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--tx);font:inherit;font-size:14px;-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -295,6 +309,8 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
       <div class="play-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M22 12h-3M12 22v-3M2 12h3"/></svg></div>
     </div>
     <div class="home-cta">
+      <div class="seg" id="modeSeg"><button data-m="easy">Easy</button><button data-m="normal" class="on">Normal</button><button data-m="hard">Hard</button></div>
+      <div class="mode-note" id="modeNote"></div>
       <button class="btn" id="play"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg>Start playing</button>
       <div class="home-foot"><span>20 seconds</span><i></i><span>3 lives</span><i></i><span>Earn points</span></div>
     </div>
@@ -329,6 +345,10 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 <section class="screen tabs" id="s-rewards">
   <div class="page-head"><div class="eyebrow">EARN MORE</div><h2>Rewards</h2><p>Watch ads for bonus points and spend points in the shop.</p></div>
   <div class="reward-card"><div><b>Watch an ad</b><span id="adInfo">Loading…</span></div><button class="mini" id="adRewards">Watch</button></div>
+  <div id="taskBox" hidden>
+    <div class="section-title"><strong>Tasks</strong><span>EARN POINTS</span></div>
+    <div id="taskHost" style="margin-bottom:20px"></div>
+  </div>
   <div class="section-title"><strong>Rewards shop</strong><span>SPEND POINTS</span></div>
   <div class="list" id="shopList"></div>
 </section>
@@ -357,6 +377,20 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
   </div>
   <div class="section-title"><strong>Recent activity</strong><span>ROUND HISTORY</span></div>
   <div class="list" id="hist"></div>
+  <button class="btn alt" id="adminOpen" hidden style="margin-top:14px">Admin panel</button>
+  <button class="linkbtn" id="privacyLink">Privacy policy and terms</button>
+</section>
+
+<section class="screen tabs" id="s-admin">
+  <div class="page-head"><div class="eyebrow">OWNER ONLY</div><h2>Admin</h2></div>
+  <div class="admin-grid" id="adminStats"></div>
+  <div class="section-title"><strong>Ban or unban a player</strong></div>
+  <div class="admin-row"><input id="banId" inputmode="numeric" placeholder="Telegram ID"><button class="mini" id="banBtn">Ban</button><button class="mini" id="unbanBtn">Unban</button></div>
+  <div class="section-title"><strong>Pending redemptions</strong></div>
+  <div class="list" id="adminRed"></div>
+  <div class="section-title"><strong>Recent suspicious activity</strong></div>
+  <div class="list" id="adminEv"></div>
+  <button class="btn alt" id="adminBack" style="margin-top:14px">Back</button>
 </section>
 
 <nav id="nav">
@@ -372,6 +406,11 @@ const CFG = { fn: "https://gdtjdmxcrrfuvgrtosbw.supabase.co/functions/v1/game" }
 const PTS = 10, ROUND_MS = 20000, LIVES = 3;
 const AD = { zone: "12451916" };
 const INVITE_BASE = "https://t.me/TargetTap2Bot/play";
+const ADSGRAM_TASK_BLOCK = "";   // your AdsGram Task block ID, for example "task-12345"
+const PRIVACY_URL = "https://chibuezeokpara106-cell.github.io/TargetTap2/privacy.html";
+let isAdmin = false;
+let mode = "normal";
+try { const m = localStorage.getItem("tt_mode"); if (["easy", "normal", "hard"].includes(m)) mode = m; } catch (e) {}
 const comboPts = c => PTS + (c % 5 === 0 ? 10 : 0);
 
 const tg = window.Telegram && Telegram.WebApp;
@@ -418,10 +457,11 @@ async function init() {
   if (!tg || !tg.initData) return fail("Open Target Tap from Telegram to play.");
   try {
     const me = await api("auth");
+    isAdmin = !!me.is_admin;
     $("bal").textContent = fmt(me.balance);
     const firstName = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name;
     $("welcomeLine").textContent = firstName ? "Welcome back, " + firstName + ". Ready to play?" : "Welcome back. Ready to play?";
-    show("s-home"); loadDaily();
+    show("s-home"); loadDaily(); $("adminOpen").hidden = !isAdmin;
   } catch (e) { fail(LIMITS[e.message] || "Couldn't sign you in. Reason: " + e.message); }
 }
 
@@ -504,7 +544,7 @@ function renderProfileAvatar(displayName) {
   avatar.appendChild(img);
 }
 const ACH = { first_round: "First round", rounds_10: "10 rounds", rounds_100: "100 rounds", score_200: "Score 200", combo_10: "Combo ×10", hits_1000: "1,000 hits", streak_7: "7-day streak" };
-const REASON = { round: "Round", daily: "Daily bonus", ad: "Ad reward", invite_friend: "Invite bonus", invite_inviter: "Invite bonus", redeem: "Reward redeemed" };
+const REASON = { round: "Round", daily: "Daily bonus", ad: "Ad reward", invite_friend: "Invite bonus", invite_inviter: "Invite bonus", redeem: "Reward redeemed", task: "Task reward" };
 const alertMsg = m => { if (tg && tg.showAlert) tg.showAlert(m); else $("adInfo").textContent = m; };
 async function loadProfile() {
   const box = $("hist"); note(box, "Loading…");
@@ -618,7 +658,7 @@ const sBonus = () => {
 function fx(x, y, s, pts) {
   const r = document.createElement("div"); r.className = "fx";
   r.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px`;
-  const p = document.createElement("div"); p.className = "pt"; p.textContent = "+" + (pts || PTS);
+  const p = document.createElement("div"); p.className = "pt"; p.textContent = typeof pts === "string" ? pts : "+" + (pts || PTS);
   p.style.cssText = `left:${x + s / 2 - 14}px;top:${y - 6}px`;
   $("arena").append(r, p); setTimeout(() => { r.remove(); p.remove(); }, 650);
 }
@@ -664,10 +704,12 @@ const LIMITS = {
 // ---- Round ----
 const BULL = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e63946"/><circle cx="50" cy="50" r="37" fill="#fff"/><circle cx="50" cy="50" r="26" fill="#e63946"/><circle cx="50" cy="50" r="15" fill="#fff"/><circle cx="50" cy="50" r="7" fill="#e63946"/></svg>';
 const DECOY = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#2563eb"/><circle cx="50" cy="50" r="37" fill="#dbeafe"/><circle cx="50" cy="50" r="26" fill="#2563eb"/><circle cx="50" cy="50" r="15" fill="#dbeafe"/><circle cx="50" cy="50" r="7" fill="#2563eb"/></svg>';
+const GOLD = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#f2b53a"/><circle cx="50" cy="50" r="37" fill="#fff3c9"/><circle cx="50" cy="50" r="26" fill="#f2b53a"/><circle cx="50" cy="50" r="15" fill="#fff3c9"/><circle cx="50" cy="50" r="7" fill="#f2b53a"/></svg>';
+const HEART = '<svg viewBox="0 0 100 100"><path d="M50 88C20 63 8 45 8 31c0-12 9-20 21-20 8 0 16 4 21 11 5-7 13-11 21-11 12 0 21 8 21 20 0 14-12 32-42 57z" fill="#ff5c8a"/><path d="M27 25c-6 2-9 7-9 13" stroke="#ffc2d4" stroke-width="5" fill="none" stroke-linecap="round"/></svg>';
 let st = null;
 
 function drawHud() {
-  $("score").textContent = fmt(st.points);
+  $("score").textContent = fmt(Math.round(st.points * st.mult));
   $("lives").innerHTML = "♥".repeat(st.lives) + '<span class="dim">' + "♥".repeat(LIVES - st.lives) + "</span>";
   const scoreEl = $("score");
   scoreEl.classList.remove("bump"); void scoreEl.offsetWidth; scoreEl.classList.add("bump");
@@ -679,8 +721,8 @@ function drawHud() {
 $("play").onclick = $("again").onclick = async () => {
   unlock();
   try {
-    const r = await api("start");
-    st = { id: r.round_id, sched: r.schedule, next: 0, live: [], taps: [], hits: 0, points: 0, lives: LIVES, combo: 0, bestCombo: 0, misses: 0, t0: performance.now(), over: false };
+    const r = await api("start", { mode });
+    st = { id: r.round_id, sched: r.schedule, mult: r.mult || 1, next: 0, live: [], taps: [], hits: 0, points: 0, lives: LIVES, combo: 0, bestCombo: 0, misses: 0, t0: performance.now(), over: false };
     sStart();
     $("arena").textContent = ""; drawHud(); show("s-game");
     st.tick = setInterval(tick, 30);
@@ -709,14 +751,14 @@ function miss(R, playMissSound = true) {
 }
 
 function release(R, it) { it.done = true; it.el.remove(); const i = R.live.indexOf(it); if (i >= 0) R.live.splice(i, 1); }
-function expire(R, it) { release(R, it); if (!it.s.d) miss(R); }
+function expire(R, it) { release(R, it); if (!it.s.d && !it.s.b) miss(R); }
 
 function addTarget(R, s) {
   const a = $("arena").getBoundingClientRect(), size = 66;
   const x = s.x * (a.width - size), y = s.y * (a.height - size);
   const el = document.createElement("div");
-  el.className = "tg" + (s.d ? " decoy" : "");
-  el.innerHTML = s.d ? DECOY : BULL;
+  el.className = "tg" + (s.d ? " decoy" : s.b === "g" ? " gold" : s.b === "h" ? " heart" : "");
+  el.innerHTML = s.d ? DECOY : s.b === "g" ? GOLD : s.b === "h" ? HEART : BULL;
   el.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px;animation-duration:${s.life}ms`;
   const it = { s, el, done: false }; R.live.push(it);
   el.addEventListener("pointerdown", e => {
@@ -725,9 +767,10 @@ function addTarget(R, s) {
     R.taps.push({ id: s.id, t: Math.round(performance.now() - R.t0) });
     release(R, it);
     if (s.d) { sDecoy(); return miss(R, false); }
+    if (s.b === "h") { R.lives = Math.min(LIVES, R.lives + 1); drawHud(); buzz("notificationOccurred", "success"); sBonus(); fx(x, y, size, "♥"); return; }
     R.hits++; R.combo++; R.bestCombo = Math.max(R.bestCombo, R.combo);
-    const pts = comboPts(R.combo); R.points += pts; drawHud();
-    buzz("impactOccurred", "light"); sHit(); fx(x, y, size, pts);
+    const pts = s.b === "g" ? 50 : comboPts(R.combo); R.points += pts; drawHud();
+    buzz("impactOccurred", "light"); if (s.b === "g") sBonus(); else sHit(); fx(x, y, size, Math.round(pts * R.mult));
     if (R.combo >= 2) {
       const tag = document.createElement("div"); tag.className = "combo-pop"; tag.textContent = "×" + R.combo + " COMBO";
       tag.style.cssText = `left:${x}px;top:${Math.max(4, y - 8)}px`; $("arena").appendChild(tag);
@@ -827,7 +870,82 @@ async function loadShop() {
     });
   } catch (e) { note(box, "Couldn't load rewards. Reason: " + e.message); }
 }
-function loadRewards() { refreshAds(); loadShop(); }
+function loadRewards() { refreshAds(); loadShop(); loadTasks(); }
+
+
+// ---- Difficulty modes ----
+const MODE_NOTE = { easy: "Easy: slower targets, 80% points", normal: "Normal: standard points", hard: "Hard: faster targets, 130% points" };
+function drawMode() {
+  document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === mode));
+  $("modeNote").textContent = MODE_NOTE[mode];
+}
+document.querySelectorAll("#modeSeg button").forEach(b => b.onclick = () => {
+  mode = b.dataset.m;
+  try { localStorage.setItem("tt_mode", mode); } catch (e) {}
+  drawMode();
+});
+drawMode();
+
+// ---- AdsGram tasks ----
+let taskReady = false;
+function loadTasks() {
+  const box = $("taskBox");
+  if (!ADSGRAM_TASK_BLOCK) { box.hidden = true; return; }
+  box.hidden = false;
+  if (taskReady) return;
+  taskReady = true;
+  const el = document.createElement("adsgram-task");
+  el.setAttribute("data-block-id", ADSGRAM_TASK_BLOCK);
+  el.addEventListener("reward", () => setTimeout(async () => {
+    try { const me = await api("auth"); $("bal").textContent = fmt(me.balance); } catch (e) {}
+  }, 2500));
+  el.addEventListener("onBannerNotFound", () => { box.hidden = true; });
+  $("taskHost").appendChild(el);
+}
+
+// ---- Privacy link ----
+$("privacyLink").onclick = () => { try { tg.openLink(PRIVACY_URL); } catch (e) { window.open(PRIVACY_URL, "_blank"); } };
+
+// ---- Admin screen (only the owner sees the button) ----
+async function loadAdmin() {
+  const stats = $("adminStats"), red = $("adminRed"), ev = $("adminEv");
+  note(red, "Loading…"); note(ev, "Loading…");
+  try {
+    const r = await api("admin_overview");
+    stats.textContent = "";
+    [["Players", r.players], ["New in 24h", r.new_today], ["Rounds in 24h", r.rounds_24h], ["Points issued 24h", r.points_24h], ["Ads watched 24h", r.ads_24h], ["Banned", r.banned]].forEach(([l, v]) => {
+      const c = document.createElement("div"); c.className = "stat-card";
+      const b = document.createElement("b"); b.textContent = fmt(v);
+      const sp = document.createElement("span"); sp.textContent = l;
+      c.append(b, sp); stats.appendChild(c);
+    });
+    red.textContent = "";
+    if (!r.redemptions.length) note(red, "No pending redemptions.");
+    r.redemptions.forEach(x => {
+      const d = document.createElement("div"); d.className = "row";
+      const l = document.createElement("div");
+      l.textContent = ((x.shop_items && x.shop_items.title) || "Item") + " · " + ((x.players && x.players.display_name) || "Player") + " (" + x.tg_id + ")";
+      const b = document.createElement("button"); b.className = "mini"; b.textContent = "Done";
+      b.onclick = async () => { b.disabled = true; try { await api("admin_fulfil", { id: x.id }); } catch (e) {} loadAdmin(); };
+      d.append(l, b); red.appendChild(d);
+    });
+    ev.textContent = "";
+    if (!r.events.length) note(ev, "Nothing suspicious recorded.");
+    r.events.forEach(x => ev.appendChild(row(x.kind + (x.tg_id ? " · " + x.tg_id : ""),
+      new Date(x.created_at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))));
+  } catch (e) { note(ev, "Couldn't load admin data. Reason: " + e.message); red.textContent = ""; }
+}
+$("adminOpen").onclick = () => { show("s-admin"); loadAdmin(); };
+$("adminBack").onclick = () => show("s-profile");
+[["banBtn", true], ["unbanBtn", false]].forEach(([id, ban]) => $(id).onclick = async () => {
+  const v = $("banId").value.trim();
+  if (!/^\d+$/.test(v)) return alertMsg("Enter the player's Telegram ID (numbers only).");
+  try {
+    const r = await api("admin_ban", { tg_id: Number(v), banned: ban });
+    alertMsg(r.found ? (ban ? "Player banned." : "Player unbanned.") : "No player with that ID.");
+  } catch (e) { alertMsg("Couldn't do that. Reason: " + e.message); }
+  loadAdmin();
+});
 
 init();
 </script>
