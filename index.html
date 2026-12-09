@@ -24,6 +24,7 @@ body{
     radial-gradient(ellipse at 100% 100%,rgba(42,74,125,.13),transparent 42%),var(--bg)
 }
 button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 .screen{
   display:none;height:100%;min-height:0;flex-direction:column;align-items:center;
   padding:calc(env(safe-area-inset-top,0px) + 18px) 20px calc(env(safe-area-inset-bottom,0px) + 22px);
@@ -42,7 +43,7 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
   box-shadow:0 10px 28px rgba(32,185,208,.2),inset 0 1px 0 rgba(255,255,255,.45);
   transition:transform .18s ease,filter .18s ease,box-shadow .18s ease
 }
-.btn:active{transform:scale(.985);filter:brightness(.95);box-shadow:0 5px 14px rgba(32,185,208,.15)}
+.btn:active,.mini:active,.icon:active{transform:scale(.97);filter:brightness(.96)}
 .rule{color:#8191aa;font-size:12px;margin-top:13px;letter-spacing:.15px}
 .eyebrow{font-size:10px;letter-spacing:1.7px;text-transform:uppercase;color:#8293ad;font-weight:800}
 .section-title{width:100%;display:flex;align-items:center;justify-content:space-between;margin:4px 0 13px}
@@ -109,17 +110,19 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 .hud .lives{color:var(--red);font-size:17px;letter-spacing:3px}
 .hud .dim{opacity:.22}
 .hud .score{font-size:34px;font-weight:850;letter-spacing:-1px;font-variant-numeric:tabular-nums;text-align:center;min-width:80px}
+.score.bump{animation:scoreBump .2s ease-out}
+@keyframes scoreBump{0%{transform:scale(1)}45%{transform:scale(1.16);color:var(--cyan)}100%{transform:scale(1)}}
 .hud-center{display:flex;flex-direction:column;align-items:center;gap:1px}.combo{font-size:10px;font-weight:850;letter-spacing:1px;color:var(--gold);min-height:13px;opacity:0;transform:translateY(3px);transition:opacity .16s,transform .16s}.combo.on{opacity:1;transform:translateY(0)}
 .hud .time{justify-self:end;color:#b3c1d5;font-size:14px;font-weight:750;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:8px 11px}
 .bar{width:100%;max-width:520px;height:5px;background:rgba(255,255,255,.07);border-radius:8px;margin:13px 0 15px;overflow:hidden}
 .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--cyan2),#7cf0ef);border-radius:8px;box-shadow:0 0 12px rgba(85,229,242,.4)}
 #arena{flex:1;width:100%;max-width:520px;min-height:0;position:relative;border:1px solid rgba(104,147,183,.18);border-radius:24px;background-color:#0e1929;background-image:radial-gradient(rgba(117,162,196,.16) .8px,transparent .8px);background-size:18px 18px;box-shadow:inset 0 0 45px rgba(0,0,0,.16);overflow:hidden}
-.tg{position:absolute;touch-action:manipulation;filter:drop-shadow(0 5px 12px rgba(0,0,0,.28));animation-name:shrink;animation-timing-function:linear;animation-fill-mode:forwards}
+.tg{position:absolute;touch-action:manipulation;filter:drop-shadow(0 5px 12px rgba(0,0,0,.28));animation-name:shrink;animation-timing-function:linear;animation-fill-mode:forwards;cursor:pointer;-webkit-user-select:none;user-select:none}
 .tg svg{width:100%;height:100%;display:block}
 @keyframes shrink{from{transform:scale(1)}to{transform:scale(.55)}}
 .fx{position:absolute;pointer-events:none;border-radius:50%;border:2px solid var(--cyan);animation:burst .45s ease-out forwards}
 @keyframes burst{from{transform:scale(.4);opacity:.9}to{transform:scale(1.8);opacity:0}}
-.pt{position:absolute;pointer-events:none;font-weight:850;font-size:19px;color:var(--cyan);text-shadow:0 2px 10px rgba(0,0,0,.5);animation:rise .6s ease-out forwards}
+.pt{position:absolute;pointer-events:none;font-weight:850;font-size:19px;color:var(--cyan);text-shadow:0 2px 10px rgba(0,0,0,.5);animation:rise .65s cubic-bezier(.2,.7,.3,1) forwards}
 .combo-pop{position:absolute;pointer-events:none;z-index:4;font-size:12px;font-weight:900;letter-spacing:1px;color:var(--gold);text-shadow:0 2px 12px rgba(0,0,0,.7);animation:comboRise .72s ease-out forwards}
 @keyframes comboRise{from{transform:translateY(0) scale(.85);opacity:0}20%{opacity:1}to{transform:translateY(-34px) scale(1.08);opacity:0}}
 @keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-44px);opacity:0}}
@@ -151,6 +154,9 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 .row.me{color:var(--cyan)}
 .row.me span:last-child{color:var(--cyan)}
 .note{color:var(--mu);text-align:center;margin:26px 10px;padding:14px 12px;font-size:13px;line-height:1.5}
+.note.loading{display:flex;justify-content:center;align-items:center;gap:10px}
+.note.loading:before{content:"";width:14px;height:14px;flex:0 0 14px;border:2px solid rgba(85,229,242,.2);border-top-color:var(--cyan);border-radius:50%;animation:loadingSpin .7s linear infinite}
+@keyframes loadingSpin{to{transform:rotate(360deg)}}
 .reward-visual{width:88px;height:88px;border-radius:28px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(85,229,242,.16),rgba(85,229,242,.04));border:1px solid rgba(85,229,242,.18);box-shadow:0 15px 40px rgba(0,0,0,.18)}
 .logo{width:48px;height:48px}
 #s-rewards h2{margin:10px 0 0}
@@ -197,7 +203,7 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 .reward-card{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;max-width:480px;padding:16px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.035);margin-bottom:20px}
 .reward-card b{display:block;font-size:15px;margin-bottom:3px}
 .reward-card span{display:block;font-size:12px;color:var(--mu);line-height:1.4}
-.mini{border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:13px;background:linear-gradient(135deg,#71f0f4,#32c9df);color:#06131d;white-space:nowrap}
+.mini{border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:13px;background:linear-gradient(135deg,#71f0f4,#32c9df);color:#06131d;white-space:nowrap;transition:transform .18s ease,filter .18s ease}
 .seg{display:flex;gap:6px;padding:4px;border:1px solid var(--line);border-radius:14px;margin:0 0 14px;width:100%;max-width:480px}
 .seg button{flex:1;border:0;background:none;color:var(--mu);padding:9px;border-radius:10px;font-weight:700;font-size:13px}
 .seg button.on{background:var(--cyan-soft);color:var(--cyan)}
@@ -234,7 +240,7 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
     <div class="welcome-line" id="welcomeLine">Welcome back. Ready to play?</div>
     <div class="hero">
       <div class="balance-card">
-        <div class="balance-head"><span class="balance-label">YOUR POINTS BALANCE</span><span class="balance-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> TOTAL EARNED</span></div>
+        <div class="balance-head"><span class="balance-label">YOUR POINTS BALANCE</span><span class="balance-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 2.7 6.1L21 9l-4.6 4.4 1.1 6.3L12 16.6 6.5 19.7l1.1-6.3L3 9l6.3-.9L12 2z"/></svg> POINTS EARNED</span></div>
         <div class="bal"><b id="bal">0</b><span>Available points</span></div>
         <button id="daily" hidden></button>
       </div>
@@ -315,21 +321,24 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 // ---- Config: your deployed Edge Function URL ----
 const CFG = { fn: "https://gdtjdmxcrrfuvgrtosbw.supabase.co/functions/v1/game" };
 const PTS = 10, ROUND_MS = 20000, LIVES = 3;
-const AD = { zone: "12451916" };        // your Monetag MAIN zone ID, for example "1234567"
-const INVITE_BASE = "https://t.me/TargetTap2Bot/play";         // your Mini App link, for example "https://t.me/TargetTap2Bot/play"
-const comboPts = c => PTS + (c % 5 === 0 ? 10 : 0);   // same rule as the server
+const AD = { zone: "12451916" };
+const INVITE_BASE = "https://t.me/TargetTap2Bot/play";
+const comboPts = c => PTS + (c % 5 === 0 ? 10 : 0);
 
 const tg = window.Telegram && Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#0a1428"); tg.setBackgroundColor("#0a1428"); } catch (e) {} }
+if (tg) {
+  tg.ready(); tg.expand();
+  try { tg.setHeaderColor("#080d18"); tg.setBackgroundColor("#080d18"); } catch (e) {}
+}
 const $ = id => document.getElementById(id);
-const fmt = n => Number(n).toLocaleString("en-US");
+const fmt = n => Number(n || 0).toLocaleString("en-US");
 const TAB = { "s-home": "play", "s-result": "play", "s-ranks": "ranks", "s-rewards": "rewards", "s-profile": "profile" };
 const show = id => {
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
   $("nav").classList.toggle("show", id in TAB);
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.t === TAB[id]));
 };
-const buzz = (t, k) => { try { tg.HapticFeedback[t](k); } catch (e) {} };
+const buzz = (t, k) => { try { if (tg && tg.HapticFeedback) tg.HapticFeedback[t](k); } catch (e) {} };
 
 async function api(action, body) {
   const r = await fetch(CFG.fn, {
@@ -394,7 +403,14 @@ $("daily").onclick = async () => {
 };
 
 // ---- Tabs ----
-function note(box, t) { box.textContent = ""; const d = document.createElement("div"); d.className = "note"; d.textContent = t; box.appendChild(d); }
+function note(box, t) {
+  box.textContent = "";
+  const d = document.createElement("div");
+  d.className = "note" + (t === "Loading…" ? " loading" : "");
+  d.setAttribute("role", "status");
+  d.textContent = t;
+  box.appendChild(d);
+}
 function row(l, r, me) {
   const d = document.createElement("div"); d.className = "row" + (me ? " me" : "");
   const a = document.createElement("span"); a.textContent = l;
@@ -423,7 +439,6 @@ function renderProfileAvatar(displayName) {
   avatar.textContent = initial;
   const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
   const photoUrl = user && typeof user.photo_url === "string" ? user.photo_url : "";
-  // Telegram only supplies photo_url in supported launch contexts; keep the initial as a safe fallback.
   if (!/^https:\/\//i.test(photoUrl)) return;
   const img = document.createElement("img");
   img.alt = "Telegram profile picture";
@@ -481,7 +496,6 @@ document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
 });
 
 // ---- Game audio ----
-// All effects are synthesized locally: no audio downloads, backend changes or added dependencies.
 let soundOn = true;
 try { soundOn = localStorage.getItem("tt_sound") !== "off"; } catch (e) {}
 let ac = null, audioBus = null;
@@ -491,10 +505,12 @@ function getAudio() {
   ac = ac || new AudioContext();
   if (!audioBus) {
     audioBus = ac.createGain();
-    audioBus.gain.value = 0.75; // requested master volume
+    audioBus.gain.value = 0.75;
     audioBus.connect(ac.destination);
   }
-  if (ac.state === "suspended") ac.resume();
+  if (ac.state !== "running") {
+    try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  }
   return ac;
 }
 function noteTone(freq, endFreq, startAt, duration, level, wave="sine") {
@@ -526,6 +542,11 @@ const sHit = () => {
   noteTone(640, 790, 0, .075, .042, "sine");
   noteTone(880, 1040, .035, .085, .026, "sine");
 };
+// Blue decoy: a lower, descending two-part tone, deliberately unlike the bright hit sound.
+const sDecoy = () => {
+  noteTone(330, 210, 0, .12, .045, "triangle");
+  noteTone(190, 115, .055, .15, .032, "sawtooth");
+};
 const sMiss = () => {
   noteTone(245, 205, 0, .14, .035, "triangle");
   noteTone(180, 155, .055, .12, .018, "sine");
@@ -547,7 +568,6 @@ function fx(x, y, s, pts) {
   p.style.cssText = `left:${x + s / 2 - 14}px;top:${y - 6}px`;
   $("arena").append(r, p); setTimeout(() => { r.remove(); p.remove(); }, 650);
 }
-// iPhone only allows audio after a tap or click, so unlock it on the first one.
 function unlock() {
   try {
     const ctx = getAudio();
@@ -557,7 +577,7 @@ function unlock() {
     src.connect(silent); silent.connect(audioBus); src.start(0);
   } catch (e) {}
 }
-["touchend", "click"].forEach(ev => document.addEventListener(ev, unlock, { passive: true }));
+["pointerdown", "touchend", "click"].forEach(ev => document.addEventListener(ev, unlock, { passive: true }));
 function drawSnd() {
   $("snd").innerHTML = soundOn
     ? '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>'
@@ -566,7 +586,7 @@ function drawSnd() {
 $("snd").onclick = () => {
   soundOn = !soundOn;
   try { localStorage.setItem("tt_sound", soundOn ? "on" : "off"); } catch (e) {}
-  drawSnd(); if (soundOn) sHit();
+  drawSnd(); if (soundOn) { unlock(); sHit(); }
 };
 drawSnd();
 
@@ -595,12 +615,15 @@ let st = null;
 function drawHud() {
   $("score").textContent = fmt(st.points);
   $("lives").innerHTML = "♥".repeat(st.lives) + '<span class="dim">' + "♥".repeat(LIVES - st.lives) + "</span>";
+  const scoreEl = $("score");
+  scoreEl.classList.remove("bump"); void scoreEl.offsetWidth; scoreEl.classList.add("bump");
   const combo = $("combo");
   if (st.combo >= 2) { combo.textContent = "COMBO ×" + st.combo; combo.classList.add("on"); }
   else { combo.textContent = ""; combo.classList.remove("on"); }
 }
 
 $("play").onclick = $("again").onclick = async () => {
+  unlock();
   try {
     const r = await api("start");
     st = { id: r.round_id, sched: r.schedule, next: 0, live: [], taps: [], hits: 0, points: 0, lives: LIVES, combo: 0, bestCombo: 0, misses: 0, t0: performance.now(), over: false };
@@ -622,9 +645,10 @@ function tick() {
   for (const it of R.live.slice()) if (!R.over && !it.done && now >= it.s.t + it.s.life) expire(R, it);
 }
 
-function miss(R) {
+function miss(R, playMissSound = true) {
   if (R.over || R !== st) return;
-  buzz("notificationOccurred", "error"); sMiss();
+  buzz("notificationOccurred", "error");
+  if (playMissSound) sMiss();
   R.misses++; R.combo = 0; R.lives--; drawHud();
   const ar = $("arena"); ar.classList.remove("miss"); void ar.offsetWidth; ar.classList.add("miss");
   if (R.lives <= 0) end();
@@ -646,7 +670,7 @@ function addTarget(R, s) {
     if (it.done || R.over || R !== st) return;
     R.taps.push({ id: s.id, t: Math.round(performance.now() - R.t0) });
     release(R, it);
-    if (s.d) return miss(R);
+    if (s.d) { sDecoy(); return miss(R, false); }
     R.hits++; R.combo++; R.bestCombo = Math.max(R.bestCombo, R.combo);
     const pts = comboPts(R.combo); R.points += pts; drawHud();
     buzz("impactOccurred", "light"); sHit(); fx(x, y, size, pts);
