@@ -51,7 +51,7 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 .section-title span{font-size:11px;color:var(--mu)}
 /* Home */
 #s-home{overflow-y:auto}
-.topbar{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center;min-height:42px;margin-bottom:14px;padding:7px 10px;border-radius:15px;background:radial-gradient(ellipse at 50% -18%,rgba(32,185,208,.15),transparent 48%),radial-gradient(ellipse at 100% 100%,rgba(42,74,125,.13),transparent 42%),var(--bg)}
+.topbar{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center;min-height:42px;margin-bottom:14px}
 .brand{display:flex;align-items:center;gap:10px}
 .brand-mark{width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,rgba(85,229,242,.22),rgba(32,185,208,.06));border:1px solid rgba(85,229,242,.25);display:grid;place-items:center;color:var(--cyan);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .brand-mark svg{width:21px;height:21px}
@@ -347,7 +347,7 @@ const comboPts = c => PTS + (c % 5 === 0 ? 10 : 0);
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) {
   tg.ready(); tg.expand();
-  try { tg.setHeaderColor("#080d18"); tg.setBackgroundColor("#080d18"); } catch (e) {}
+  try { tg.setHeaderColor("#0a1428"); tg.setBackgroundColor("#0a1428"); } catch (e) {}
 }
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n || 0).toLocaleString("en-US");
