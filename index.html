@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Target Tap</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<!-- PASTE YOUR MONETAG SDK TAG HERE (Monetag > your app > Get SDK) -->
 <style>
 :root{
   color-scheme:dark;
@@ -190,6 +191,23 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
  .play-card{padding:15px}.screen.tabs{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.btn[hidden],.mini[hidden]{display:none}
+.btn.alt{background:rgba(255,198,109,.1);color:#ffd28b;border:1px solid rgba(255,198,109,.25);box-shadow:none}
+.btn:disabled,.mini:disabled{opacity:.45}
+.reward-card{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;max-width:480px;padding:16px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.035);margin-bottom:20px}
+.reward-card b{display:block;font-size:15px;margin-bottom:3px}
+.reward-card span{display:block;font-size:12px;color:var(--mu);line-height:1.4}
+.mini{border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:13px;background:linear-gradient(135deg,#71f0f4,#32c9df);color:#06131d;white-space:nowrap}
+.seg{display:flex;gap:6px;padding:4px;border:1px solid var(--line);border-radius:14px;margin:0 0 14px;width:100%;max-width:480px}
+.seg button{flex:1;border:0;background:none;color:var(--mu);padding:9px;border-radius:10px;font-weight:700;font-size:13px}
+.seg button.on{background:var(--cyan-soft);color:var(--cyan)}
+.badges{display:flex;flex-wrap:wrap;gap:8px;width:100%;max-width:480px;margin-bottom:20px}
+.badge{padding:8px 12px;border-radius:30px;border:1px solid var(--line);font-size:12px;color:#6f7f98}
+.badge.on{color:var(--gold);border-color:rgba(255,198,109,.3);background:rgba(255,198,109,.08)}
+.invite{width:100%;max-width:480px;margin:0 0 20px}
+.invite[hidden]{display:none}
+.invite .muted{max-width:none;margin-bottom:12px;font-size:12px}
+#resultNote{min-height:18px;color:var(--gold);font-size:12px}
 </style>
 </head>
 <body>
@@ -246,22 +264,24 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
   <div class="big" id="earned">+0</div>
   <div class="muted" id="hitsTxt"></div>
   <div class="result-stats" id="resultStats"></div>
+  <div class="muted" id="resultNote"></div>
   <div class="bal"><b id="bal2">0</b><span>YOUR TOTAL POINTS</span></div>
+  <button class="btn alt" id="adResult" hidden></button>
   <button class="btn" id="again">Play again <span aria-hidden="true">→</span></button>
 </section>
 
 <section class="screen tabs" id="s-ranks">
   <div class="page-head"><div class="eyebrow">THE COMPETITION</div><h2>Top players</h2><p>See who's leading the Target Tap leaderboard.</p></div>
+  <div class="seg" id="seg"><button data-p="all" class="on">All time</button><button data-p="week">This week</button></div>
   <div class="section-title"><strong>Leaderboard</strong><span>POINTS</span></div>
   <div class="list" id="rankList"></div>
 </section>
 
-<section class="screen center tabs" id="s-rewards">
-  <div class="page-head"><div class="eyebrow">MORE TO LOOK FORWARD TO</div><h2>Rewards</h2><p>Your points journey starts here.</p></div>
-  <div class="reward-visual"><svg class="logo" viewBox="0 0 24 24" fill="none" stroke="#55e5f2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 13h18M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0"/></svg></div>
-  <h2>Good things are coming.</h2>
-  <div class="sub">Keep playing and building your points balance. Your progress is saved to your account.</div>
-  <div class="reward-note">We're working on ways to make your points even more rewarding. Check back soon.</div>
+<section class="screen tabs" id="s-rewards">
+  <div class="page-head"><div class="eyebrow">EARN MORE</div><h2>Rewards</h2><p>Watch ads for bonus points and spend points in the shop.</p></div>
+  <div class="reward-card"><div><b>Watch an ad</b><span id="adInfo">Loading…</span></div><button class="mini" id="adRewards">Watch</button></div>
+  <div class="section-title"><strong>Rewards shop</strong><span>SPEND POINTS</span></div>
+  <div class="list" id="shopList"></div>
 </section>
 
 <section class="screen tabs" id="s-profile">
@@ -272,7 +292,14 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
   <div class="profile-meta" id="pSince"></div>
   <div class="bal"><b id="pBal">0</b><span>POINTS BALANCE</span></div>
   <div class="profile-stats"><div class="profile-stat"><b id="localRounds">0</b><span>Rounds played</span></div><div class="profile-stat"><b id="localBest">0</b><span>Best score</span></div><div class="profile-stat"><b id="localCombo">0</b><span>Best combo</span></div></div>
-  <div class="local-caption">Personal stats saved on this device</div>
+  <div class="local-caption">Saved to your account</div>
+  <div id="inviteBox" class="invite" hidden>
+    <div class="section-title"><strong>Invite friends</strong><span id="inviteInfo"></span></div>
+    <div class="muted" id="inviteText"></div>
+    <button class="btn" id="inviteBtn">Invite a friend</button>
+  </div>
+  <div class="section-title"><strong>Achievements</strong><span id="achCount"></span></div>
+  <div class="badges" id="badges"></div>
   <div class="section-title"><strong>Recent activity</strong><span>ROUND HISTORY</span></div>
   <div class="list" id="hist"></div>
 </section>
@@ -288,6 +315,9 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 // ---- Config: your deployed Edge Function URL ----
 const CFG = { fn: "https://gdtjdmxcrrfuvgrtosbw.supabase.co/functions/v1/game" };
 const PTS = 10, ROUND_MS = 20000, LIVES = 3;
+const AD = { zone: "" };        // your Monetag MAIN zone ID, for example "1234567"
+const INVITE_BASE = "";         // your Mini App link, for example "https://t.me/TargetTap2Bot/play"
+const comboPts = c => PTS + (c % 5 === 0 ? 10 : 0);   // same rule as the server
 
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#0a1428"); tg.setBackgroundColor("#0a1428"); } catch (e) {} }
@@ -311,9 +341,6 @@ async function api(action, body) {
   return j;
 }
 
-// Plug your rewarded-ad SDK in here (Adsgram, Monetag, etc.). Resolve when the ad is done or skipped.
-async function showRewardedAd() { return; }
-
 function fail(msg) {
   show("s-load");
   $("loadMsg").innerHTML = "";
@@ -322,22 +349,10 @@ function fail(msg) {
   b.onclick = init; $("loadMsg").append(p, b);
 }
 
-const LOCAL_KEY = "tt_local_stats_v1";
-function readLocalStats() {
-  const empty = { rounds: 0, best: 0, bestCombo: 0 };
-  try { return Object.assign(empty, JSON.parse(localStorage.getItem(LOCAL_KEY) || "{}")); }
-  catch (e) { return empty; }
-}
-function saveLocalRound(score, combo) {
-  const v = readLocalStats(); v.rounds++; v.best = Math.max(v.best, score); v.bestCombo = Math.max(v.bestCombo, combo);
-  try { localStorage.setItem(LOCAL_KEY, JSON.stringify(v)); } catch (e) {}
-  return v;
-}
-function showLocalStats() {
-  const v = readLocalStats();
-  $("localRounds").textContent = fmt(v.rounds);
-  $("localBest").textContent = fmt(v.best);
-  $("localCombo").textContent = fmt(v.bestCombo);
+function showStats(v) {
+  $("localRounds").textContent = fmt(v.rounds_played || 0);
+  $("localBest").textContent = fmt(v.best_score || 0);
+  $("localCombo").textContent = fmt(v.best_combo || 0);
 }
 
 async function init() {
@@ -348,9 +363,8 @@ async function init() {
     $("bal").textContent = fmt(me.balance);
     const firstName = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name;
     $("welcomeLine").textContent = firstName ? "Welcome back, " + firstName + ". Ready to play?" : "Welcome back. Ready to play?";
-    showLocalStats();
     show("s-home"); loadDaily();
-  } catch (e) { fail("Couldn't sign you in. Reason: " + e.message); }
+  } catch (e) { fail(LIMITS[e.message] || "Couldn't sign you in. Reason: " + e.message); }
 }
 
 // ---- Daily bonus ----
@@ -387,16 +401,22 @@ function row(l, r, me) {
   const b = document.createElement("span"); b.textContent = r;
   d.append(a, b); return d;
 }
+let period = "all";
 async function loadRanks() {
   const box = $("rankList"); note(box, "Loading…");
   try {
-    const r = await api("leaderboard");
+    const r = await api("leaderboard", { period });
     box.textContent = "";
-    if (!r.top.length) return note(box, "No players yet.");
+    if (!r.top.length) return note(box, period === "week" ? "No scores this week yet. Be the first!" : "No players yet.");
     r.top.forEach((p, i) => box.appendChild(row((i + 1) + ". " + p.name, fmt(p.balance) + " pts", p.me)));
-    if (r.me.rank > r.top.length) box.appendChild(row("You: #" + r.me.rank, fmt(r.me.balance) + " pts", true));
+    if (r.me && r.me.rank > r.top.length) box.appendChild(row("You: #" + r.me.rank, fmt(r.me.balance) + " pts", true));
   } catch (e) { note(box, "Couldn't load the ranks. Reason: " + e.message); }
 }
+document.querySelectorAll("#seg button").forEach(b => b.onclick = () => {
+  period = b.dataset.p;
+  document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", x === b));
+  loadRanks();
+});
 function renderProfileAvatar(displayName) {
   const avatar = $("avatar");
   const initial = (displayName || "?").trim().charAt(0).toUpperCase() || "?";
@@ -414,6 +434,9 @@ function renderProfileAvatar(displayName) {
   avatar.textContent = "";
   avatar.appendChild(img);
 }
+const ACH = { first_round: "First round", rounds_10: "10 rounds", rounds_100: "100 rounds", score_200: "Score 200", combo_10: "Combo ×10", hits_1000: "1,000 hits", streak_7: "7-day streak" };
+const REASON = { round: "Round", daily: "Daily bonus", ad: "Ad reward", invite_friend: "Invite bonus", invite_inviter: "Invite bonus", redeem: "Reward redeemed" };
+const alertMsg = m => { if (tg && tg.showAlert) tg.showAlert(m); else $("adInfo").textContent = m; };
 async function loadProfile() {
   const box = $("hist"); note(box, "Loading…");
   try {
@@ -422,21 +445,38 @@ async function loadProfile() {
     $("pName").textContent = r.display_name;
     $("pUser").textContent = r.username ? "@" + r.username : "";
     $("pBal").textContent = fmt(r.balance);
-    showLocalStats();
+    showStats(r);
     $("pSince").textContent = "Playing since " + new Date(r.created_at).toLocaleDateString(undefined, { month: "short", year: "numeric" });
+    const have = new Set(r.achievements);
+    $("achCount").textContent = have.size + " / " + Object.keys(ACH).length;
+    $("badges").textContent = "";
+    Object.entries(ACH).forEach(([code, label]) => {
+      const d = document.createElement("div"); d.className = "badge" + (have.has(code) ? " on" : ""); d.textContent = label; $("badges").appendChild(d);
+    });
+    $("inviteBox").hidden = !INVITE_BASE;
+    $("inviteInfo").textContent = r.invites.joined + " joined · +" + fmt(r.invites.earned) + " pts";
+    $("inviteText").textContent = "You and your friend each get +" + r.invites.bonus + " points when they finish their first round." +
+      (r.invites.waiting ? " " + r.invites.waiting + (r.invites.waiting === 1 ? " friend is" : " friends are") + " waiting to play." : "");
     box.textContent = "";
-    if (!r.history.length) return note(box, "No rounds yet. Play one to start your history.");
-    r.history.forEach(h => box.appendChild(row("+" + fmt(h.amount) + " pts",
+    if (!r.history.length) return note(box, "No activity yet. Play a round to start your history.");
+    r.history.forEach(h => box.appendChild(row((h.amount > 0 ? "+" : "") + fmt(h.amount) + " pts · " + (REASON[h.reason] || "Points"),
       new Date(h.created_at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))));
   } catch (e) { note(box, "Couldn't load your profile. Reason: " + e.message); }
 }
+$("inviteBtn").onclick = () => {
+  const me = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (!me || !INVITE_BASE) return;
+  const link = INVITE_BASE + "?startapp=ref_" + me.id;
+  const url = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent("Tap the targets with me on Target Tap!");
+  try { tg.openTelegramLink(url); } catch (e) { alertMsg(link); }
+};
 document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
   sTap();
   buzz("selectionChanged");
   const t = b.dataset.t;
   if (t === "play") { show("s-home"); loadDaily(); }
   if (t === "ranks") { show("s-ranks"); loadRanks(); }
-  if (t === "rewards") show("s-rewards");
+  if (t === "rewards") { show("s-rewards"); loadRewards(); }
   if (t === "profile") { show("s-profile"); loadProfile(); }
 });
 
@@ -500,10 +540,10 @@ const sBonus = () => {
   noteTone(740, 784, .09, .12, .034);
   noteTone(988, 1046, .19, .18, .036);
 };
-function fx(x, y, s) {
+function fx(x, y, s, pts) {
   const r = document.createElement("div"); r.className = "fx";
   r.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px`;
-  const p = document.createElement("div"); p.className = "pt"; p.textContent = "+" + PTS;
+  const p = document.createElement("div"); p.className = "pt"; p.textContent = "+" + (pts || PTS);
   p.style.cssText = `left:${x + s / 2 - 14}px;top:${y - 6}px`;
   $("arena").append(r, p); setTimeout(() => { r.remove(); p.remove(); }, 650);
 }
@@ -533,7 +573,18 @@ drawSnd();
 const LIMITS = {
   too_fast: "Slow down a little. Try again in a couple of seconds.",
   round_in_progress: "A round is still running. Wait a few seconds and try again.",
-  daily_limit: "You've reached today's round limit. Come back tomorrow for more."
+  daily_limit: "You've reached today's round limit. Come back tomorrow for more.",
+  banned: "This account has been suspended.",
+  round_invalid: "We couldn't verify that round, so no points were added.",
+  ads_not_ready: "Ads aren't available right now.",
+  ad_unavailable: "No ad is available right now. Try again soon.",
+  ad_not_completed: "Watch the whole ad to get the reward.",
+  ad_not_verified: "We couldn't confirm the ad. Try again.",
+  ad_too_fast: "That was too quick. Watch the full ad.",
+  ad_daily_limit: "You've watched the maximum number of ads today.",
+  not_enough_points: "You don't have enough points yet.",
+  out_of_stock: "That reward is out of stock.",
+  item_unavailable: "That reward isn't available."
 };
 
 // ---- Round ----
@@ -542,7 +593,7 @@ const DECOY = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#
 let st = null;
 
 function drawHud() {
-  $("score").textContent = fmt(st.hits * PTS);
+  $("score").textContent = fmt(st.points);
   $("lives").innerHTML = "♥".repeat(st.lives) + '<span class="dim">' + "♥".repeat(LIVES - st.lives) + "</span>";
   const combo = $("combo");
   if (st.combo >= 2) { combo.textContent = "COMBO ×" + st.combo; combo.classList.add("on"); }
@@ -551,100 +602,154 @@ function drawHud() {
 
 $("play").onclick = $("again").onclick = async () => {
   try {
-    const { round_id } = await api("start");
-    st = { id: round_id, hits: 0, lives: LIVES, combo: 0, bestCombo: 0, misses: 0, t0: performance.now(), over: false };
+    const r = await api("start");
+    st = { id: r.round_id, sched: r.schedule, next: 0, live: [], taps: [], hits: 0, points: 0, lives: LIVES, combo: 0, bestCombo: 0, misses: 0, t0: performance.now(), over: false };
     sStart();
     $("arena").textContent = ""; drawHud(); show("s-game");
-    st.tick = setInterval(tick, 80); spawn(350);
+    st.tick = setInterval(tick, 30);
   } catch (e) { fail(LIMITS[e.message] || "Couldn't start a round. Reason: " + e.message); }
 };
 
+// The server decides which targets appear and when. The game only shows them and reports your taps.
 function tick() {
-  const left = ROUND_MS - (performance.now() - st.t0);
-  if (left <= 0) return end();
-  $("time").textContent = (left / 1000).toFixed(1);
-  $("barfill").style.width = (left / ROUND_MS * 100) + "%";
+  const R = st;
+  if (!R || R.over) return;
+  const now = performance.now() - R.t0;
+  if (now >= ROUND_MS) return end();
+  $("time").textContent = ((ROUND_MS - now) / 1000).toFixed(1);
+  $("barfill").style.width = ((ROUND_MS - now) / ROUND_MS * 100) + "%";
+  while (R.next < R.sched.length && R.sched[R.next].t <= now) addTarget(R, R.sched[R.next++]);
+  for (const it of R.live.slice()) if (!R.over && !it.done && now >= it.s.t + it.s.life) expire(R, it);
 }
 
 function miss(R) {
   if (R.over || R !== st) return;
   buzz("notificationOccurred", "error"); sMiss();
-  R.misses++; R.combo = 0; drawHud();
+  R.misses++; R.combo = 0; R.lives--; drawHud();
   const ar = $("arena"); ar.classList.remove("miss"); void ar.offsetWidth; ar.classList.add("miss");
-  R.lives--; drawHud();
   if (R.lives <= 0) end();
 }
 
-// Targets arrive one after another, less than a second apart. The number allowed on screen grows to 6.
-function spawn(delay) {
-  const R = st;
-  const live = () => !R.over && R === st;
-  R.items = [];
-  const capNow = () => Math.min(6, 2 + Math.floor(R.hits / 5));
-  function addTarget() {
-    const a = $("arena").getBoundingClientRect(), s = 66;
-    const isDecoy = R.hits >= 6 && Math.random() < .22;
-    const life = Math.max(900, 1500 - R.hits * 10) + (capNow() - 1) * 250;
-    let x, y, tries = 0;
-    do { x = Math.random() * (a.width - s); y = Math.random() * (a.height - s); tries++; }
-    while (tries < 30 && R.items.some(q => Math.abs(q.x - x) < s * 1.05 && Math.abs(q.y - y) < s * 1.05));
-    const el = document.createElement("div");
-    el.className = "tg" + (isDecoy ? " decoy" : "");
-    el.innerHTML = isDecoy ? DECOY : BULL;
-    el.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px;animation-duration:${life}ms`;
-    const item = { x, y }; R.items.push(item);
-    const gone = () => { const i = R.items.indexOf(item); if (i >= 0) R.items.splice(i, 1); };
-    let done = false;
-    const exp = setTimeout(() => {
-      if (done || !live()) return;
-      done = true; el.remove(); gone();
-      if (!isDecoy) miss(R);
-    }, life);
-    el.addEventListener("pointerdown", e => {
-      e.preventDefault();
-      if (done || !live()) return;
-      done = true; clearTimeout(exp); el.remove(); gone();
-      if (isDecoy) return miss(R);
-      buzz("impactOccurred", "light"); sHit(); fx(x, y, s);
-      R.hits++; R.combo++; R.bestCombo = Math.max(R.bestCombo, R.combo); drawHud();
-      if (R.combo >= 2) {
-        const tag = document.createElement("div"); tag.className = "combo-pop"; tag.textContent = "×" + R.combo + " COMBO";
-        tag.style.cssText = `left:${x}px;top:${Math.max(4, y - 8)}px`; $("arena").appendChild(tag);
-        setTimeout(() => tag.remove(), 750);
-      }
-    });
-    $("arena").appendChild(el);
-  }
-  R.sp = setTimeout(function next() {
-    if (!live()) return;
-    if (R.items.length < capNow()) addTarget();
-    R.sp = setTimeout(next, Math.max(350, 700 - R.hits * 10) + Math.random() * 200);
-  }, delay);
+function release(R, it) { it.done = true; it.el.remove(); const i = R.live.indexOf(it); if (i >= 0) R.live.splice(i, 1); }
+function expire(R, it) { release(R, it); if (!it.s.d) miss(R); }
+
+function addTarget(R, s) {
+  const a = $("arena").getBoundingClientRect(), size = 66;
+  const x = s.x * (a.width - size), y = s.y * (a.height - size);
+  const el = document.createElement("div");
+  el.className = "tg" + (s.d ? " decoy" : "");
+  el.innerHTML = s.d ? DECOY : BULL;
+  el.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px;animation-duration:${s.life}ms`;
+  const it = { s, el, done: false }; R.live.push(it);
+  el.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    if (it.done || R.over || R !== st) return;
+    R.taps.push({ id: s.id, t: Math.round(performance.now() - R.t0) });
+    release(R, it);
+    if (s.d) return miss(R);
+    R.hits++; R.combo++; R.bestCombo = Math.max(R.bestCombo, R.combo);
+    const pts = comboPts(R.combo); R.points += pts; drawHud();
+    buzz("impactOccurred", "light"); sHit(); fx(x, y, size, pts);
+    if (R.combo >= 2) {
+      const tag = document.createElement("div"); tag.className = "combo-pop"; tag.textContent = "×" + R.combo + " COMBO";
+      tag.style.cssText = `left:${x}px;top:${Math.max(4, y - 8)}px`; $("arena").appendChild(tag);
+      setTimeout(() => tag.remove(), 750);
+    }
+  });
+  $("arena").appendChild(el);
 }
 
 async function end() {
-  if (st.over) return;
-  st.over = true; clearInterval(st.tick); clearTimeout(st.sp); $("arena").textContent = "";
-  $("time").textContent = "0.0";
+  const R = st;
+  if (!R || R.over) return;
+  R.over = true; clearInterval(R.tick); $("arena").textContent = ""; $("time").textContent = "0.0";
   show("s-load"); $("loadMsg").textContent = "Saving your points…";
   try {
-    const r = await api("finish", { round_id: st.id, hits: st.hits });
-    await showRewardedAd();
+    const r = await api("finish", { round_id: R.id, taps: R.taps });
     $("earned").textContent = "+" + fmt(r.earned);
-    $("hitsTxt").textContent = r.hits + (r.hits === 1 ? " target hit" : " targets hit");
-    const local = saveLocalRound(st.hits * PTS, st.bestCombo);
+    $("hitsTxt").textContent = r.hits + (r.hits === 1 ? " target hit" : " targets hit") + (r.earned < r.scored ? " · daily points limit reached" : "");
     $("resultStats").innerHTML = "";
-    [["" + st.bestCombo, "Best combo"], ["" + st.misses, "Misses"], ["" + fmt(local.best), "Personal best"]].forEach(([value, label]) => {
+    [["" + r.best_combo, "Best combo"], ["" + r.misses, "Misses"], ["" + fmt(r.best_score), "Personal best"]].forEach(([value, label]) => {
       const item = document.createElement("div"); item.className = "result-stat";
       const strong = document.createElement("b"); strong.textContent = value;
       const caption = document.createElement("span"); caption.textContent = label;
       item.append(strong, caption); $("resultStats").appendChild(item);
     });
-    showLocalStats();
+    const notes = [];
+    if (r.ref_bonus) notes.push("Invite bonus: +" + r.ref_bonus + " points");
+    (r.unlocked || []).forEach(c => { if (ACH[c]) notes.push("Unlocked: " + ACH[c]); });
+    $("resultNote").textContent = notes.join(" · ");
     $("bal2").textContent = fmt(r.balance); $("bal").textContent = fmt(r.balance);
+    refreshAds();
     sEnd(); show("s-result");
-  } catch (e) { fail("Couldn't save this round. Check your connection and try again."); }
+  } catch (e) { fail(LIMITS[e.message] || "Couldn't save this round. Reason: " + e.message); }
 }
+
+// ---- Rewarded ads (Monetag) ----
+async function watchAd(placement) {
+  const fn = window["show_" + AD.zone];
+  if (!AD.zone || typeof fn !== "function") throw new Error("ads_not_ready");
+  const { ad_id } = await api("ad_start", { placement });
+  let res;
+  try { res = await fn({ ymid: ad_id, requestVar: placement }); } catch (e) { throw new Error("ad_unavailable"); }
+  if (res && res.reward_event_type && res.reward_event_type !== "valued") throw new Error("ad_not_completed");
+  return api("ad_claim", { ad_id });
+}
+async function refreshAds() {
+  if (!AD.zone) { $("adResult").hidden = true; $("adRewards").disabled = true; $("adInfo").textContent = "Ads aren't set up yet"; return; }
+  try {
+    const r = await api("ad_status");
+    $("adResult").hidden = false;
+    $("adResult").textContent = r.remaining > 0 ? "Watch an ad  +" + r.reward + " pts" : "Daily ad limit reached";
+    ["adResult", "adRewards"].forEach(id => $(id).disabled = r.remaining <= 0);
+    $("adInfo").textContent = r.remaining > 0 ? "+" + r.reward + " points · " + r.remaining + " left today" : "Come back tomorrow for more";
+  } catch (e) { $("adResult").hidden = true; }
+}
+["adResult", "adRewards"].forEach(id => $(id).onclick = async () => {
+  $(id).disabled = true;
+  let msg = "";
+  try {
+    const r = await watchAd(id === "adResult" ? "result" : "rewards");
+    $("bal").textContent = fmt(r.balance); $("bal2").textContent = fmt(r.balance);
+    buzz("notificationOccurred", "success"); sBonus();
+    msg = "+" + r.reward + " points added";
+  } catch (e) { msg = LIMITS[e.message] || "Couldn't complete the ad. Try again."; }
+  await refreshAds();
+  if (id === "adResult") $("resultNote").textContent = msg; else $("adInfo").textContent = msg;
+});
+
+// ---- Rewards shop ----
+function redeem(it) {
+  const go = async () => {
+    try {
+      const r = await api("shop_redeem", { item_id: it.id });
+      $("bal").textContent = fmt(r.balance); buzz("notificationOccurred", "success"); sBonus();
+      alertMsg(r.title + " redeemed. Your request is pending.");
+    } catch (e) { alertMsg(LIMITS[e.message] || "Couldn't redeem that. Try again."); }
+    loadShop();
+  };
+  if (tg && tg.showConfirm) tg.showConfirm("Redeem " + it.title + " for " + fmt(it.cost) + " points?", ok => { if (ok) go(); });
+  else go();
+}
+async function loadShop() {
+  const box = $("shopList"); note(box, "Loading…");
+  try {
+    const r = await api("shop_list");
+    box.textContent = "";
+    if (!r.items.length) return note(box, "New rewards are coming soon.");
+    r.items.forEach(it => {
+      const d = document.createElement("div"); d.className = "row";
+      const l = document.createElement("div");
+      const t = document.createElement("div"); t.textContent = it.title;
+      const c = document.createElement("div"); c.style.cssText = "font-size:11px;color:var(--mu);margin-top:3px";
+      c.textContent = fmt(it.cost) + " pts" + (it.description ? " · " + it.description : "");
+      l.append(t, c);
+      const b = document.createElement("button"); b.className = "mini"; b.textContent = "Redeem"; b.onclick = () => redeem(it);
+      d.append(l, b); box.appendChild(d);
+    });
+  } catch (e) { note(box, "Couldn't load rewards. Reason: " + e.message); }
+}
+function loadRewards() { refreshAds(); loadShop(); }
 
 init();
 </script>
