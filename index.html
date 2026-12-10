@@ -7,7 +7,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src='//libtl.com/sdk.js' data-zone='12451916' data-sdk='show_12451916'></script>
 <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
-<script src="https://w.tads.me/widget.js" data-app="app_ohl7U3QP7xePf7C6"></script>
+
 <style>
 :root{
   color-scheme:dark;
@@ -668,7 +668,7 @@ body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
   <div class="muted" id="resultNote"></div>
   <div class="bal"><b id="bal2">0</b><span>YOUR TOTAL POINTS</span></div>
   <button class="btn alt" id="adResult" hidden></button>
-  <button class="btn alt" id="tadsResult" hidden></button>
+  
   <button class="btn" id="again">Play again <span aria-hidden="true">→</span></button>
 </section>
 
@@ -682,7 +682,7 @@ body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
 <section class="screen tabs" id="s-rewards">
   <div class="page-head"><div class="eyebrow">EARN MORE</div><h2>Rewards</h2><p>Watch ads for bonus points and spend points in the shop.</p></div>
   <div class="reward-card"><div><b>Watch an ad</b><span id="adInfo">Loading…</span></div><button class="mini" id="adRewards">Watch</button></div>
-  <div class="reward-card"><div><b>Bonus ad</b><span id="tadsInfo">Loading…</span></div><button class="mini" id="tadsRewards">Watch</button></div>
+  
   <div id="taskBox" hidden>
     <div class="section-title"><strong>Tasks</strong><span>EARN POINTS</span></div>
     <div id="taskHost" style="margin-bottom:20px"></div>
@@ -1324,7 +1324,7 @@ async function refreshAds() {
     $("adResult").hidden = false;
     $("adResult").textContent = r.remaining > 0 ? "Watch an ad  +" + r.reward + " pts" : "Daily ad limit reached";
     ["adResult", "adRewards"].forEach(id => $(id).disabled = r.remaining <= 0);
-    drawTads(r);
+    
     $("adInfo").textContent = r.remaining > 0 ? "+" + r.reward + " points · " + r.remaining + " left today" : "Come back tomorrow for more";
   } catch (e) { $("adResult").hidden = true; }
 }
@@ -1450,48 +1450,7 @@ $("adminBack").onclick = () => show("s-profile");
 });
 
 
-// ---- Rewarded ads (Tads) ----
-const TADS = { widget: 13819 };
-let tadsCtl = null, tadsDone = null;
-function drawTads(r) {
-  const ready = !!(window.tads && window.tads.ads), on = ready && r.remaining > 0;
-  $("tadsResult").hidden = !ready;
-  $("tadsResult").textContent = r.remaining > 0 ? "Watch a bonus ad  +" + r.reward_tads + " pts" : "Daily ad limit reached";
-  $("tadsResult").disabled = !on; $("tadsRewards").disabled = !on;
-  $("tadsInfo").textContent = !ready ? "Not available right now" : r.remaining > 0 ? "+" + r.reward_tads + " points · shares the daily ad limit" : "Come back tomorrow for more";
-}
-async function tadsController() {
-  if (tadsCtl) return tadsCtl;
-  tadsCtl = await window.tads.ads.init({
-    placement: TADS.widget, type: "FULLSCREEN_REWARDED",
-    debug: true,
-    onShowReward: () => { if (tadsDone) tadsDone(true); },
-    onAdsNotFound: () => { if (tadsDone) tadsDone(false); }
-  });
-  return tadsCtl;
-}
-async function watchTads(placement) {
-  if (!(window.tads && window.tads.ads)) throw new Error("ads_not_ready");
-  const { ad_id } = await api("ad_start", { placement, provider: "tads" });
-  const done = new Promise(res => { tadsDone = res; });
-  try { const c = await tadsController(); await c.loadAd(); c.showAd(); } catch (e) { tadsDone = null; throw new Error("ad_unavailable"); }
-  const ok = await Promise.race([done, new Promise(res => setTimeout(() => res(false), 90000))]);
-  tadsDone = null;
-  if (!ok) throw new Error("ad_unavailable");
-  return api("ad_claim", { ad_id });
-}
-["tadsResult", "tadsRewards"].forEach(id => $(id).onclick = async () => {
-  $(id).disabled = true;
-  let msg = "";
-  try {
-    const r = await watchTads(id === "tadsResult" ? "result" : "rewards");
-    $("bal").textContent = fmt(r.balance); $("bal2").textContent = fmt(r.balance);
-    buzz("notificationOccurred", "success"); sBonus();
-    msg = "+" + r.reward + " points added";
-  } catch (e) { msg = LIMITS[e.message] || "Couldn't complete the ad. Try again."; }
-  await refreshAds();
-  if (id === "tadsResult") $("resultNote").textContent = msg; else $("tadsInfo").textContent = msg;
-});
+
 
 init();
 </script>
