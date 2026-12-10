@@ -1464,6 +1464,7 @@ async function tadsController() {
   if (tadsCtl) return tadsCtl;
   tadsCtl = await window.tads.ads.init({
     placement: TADS.widget, type: "FULLSCREEN_REWARDED",
+    debug: true,
     onShowReward: () => { if (tadsDone) tadsDone(true); },
     onAdsNotFound: () => { if (tadsDone) tadsDone(false); }
   });
