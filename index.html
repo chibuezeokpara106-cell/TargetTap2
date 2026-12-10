@@ -424,6 +424,73 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 }
 #rankList .row>span:first-child{display:flex;align-items:center;gap:11px;min-width:0;overflow:hidden}
 #rankList .row .rank-number{display:grid !important;place-items:center;box-sizing:border-box;width:34px;height:34px;min-width:34px;flex:0 0 34px;margin:0;padding:0;align-self:center;border-radius:11px;line-height:1;text-align:center}
+
+/* Toast & Combo Milestone & Reduced Motion */
+#toast{
+  position:fixed;z-index:40;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);
+  transform:translateX(-50%) translateY(10px);
+  max-width:min(90vw,390px);padding:10px 15px;border-radius:14px;
+  background:rgba(16,29,48,.95);border:1px solid rgba(85,229,242,.26);
+  color:var(--tx);font-size:12px;font-weight:700;letter-spacing:.15px;
+  text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.42);
+  pointer-events:none;opacity:0;transition:opacity .2s ease,transform .2s ease
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.warn{border-color:rgba(255,100,120,.4);color:#ff9ba7}
+#toast.ok{border-color:rgba(255,198,109,.38);color:#ffe082}
+
+.milestone-banner{
+  position:absolute;top:40px;left:50%;transform:translateX(-50%) scale(.9);
+  z-index:6;pointer-events:none;padding:6px 14px;border-radius:999px;
+  font-size:11px;font-weight:900;letter-spacing:1.1px;text-transform:uppercase;
+  color:#071520;background:linear-gradient(135deg,#ffe29a,#ffb84d);
+  box-shadow:0 8px 24px rgba(255,198,109,.35);
+  opacity:0;animation:milestonePop .95s cubic-bezier(.2,.8,.3,1) forwards;white-space:nowrap
+}
+@keyframes milestonePop{
+  0%{opacity:0;transform:translateX(-50%) translateY(6px) scale(.88)}
+  18%{opacity:1;transform:translateX(-50%) translateY(0) scale(1.04)}
+  75%{opacity:1;transform:translateX(-50%) translateY(-4px) scale(1)}
+  100%{opacity:0;transform:translateX(-50%) translateY(-12px) scale(.96)}
+}
+
+/* Clean Home Screen overrides */
+#s-home .brand-tag{display:none}
+#s-home .welcome-line{font-size:13px;color:#9ab0c7;margin:0 0 10px}
+#s-home .balance-card{padding:18px 18px 16px;border-radius:22px;background:linear-gradient(145deg,#132638 0%,#0f1e30 100%);border:1px solid rgba(108,221,235,.15)}
+#s-home .balance-card:before,#s-home .balance-card:after{display:none}
+#s-home .bal{margin-top:10px}
+#s-home .bal b{font-size:clamp(38px,10vw,48px)}
+#s-home #daily{margin-top:12px;min-height:40px;padding:9px 12px}
+#s-home .play-card{padding:16px 17px;margin-top:0;border-radius:20px;background:rgba(16,28,46,.88);border:1px solid var(--line)}
+#s-home .play-card:after{display:none}
+#s-home .play-card h2{font-size:18px;margin:7px 0 4px}
+#s-home .play-card p{max-width:255px;font-size:12px;color:#93a6bf}
+#s-home .play-icon{width:44px;height:44px;right:16px;bottom:16px;border-radius:14px}
+#s-home .play-icon svg{width:22px;height:22px}
+#s-home .target-legend{gap:5px;margin-top:10px;padding-right:52px}
+#s-home .legend-pill{padding:3px 7px;font-size:10px;background:rgba(255,255,255,.03)}
+#s-home .home-cta .seg{margin:0 0 6px}
+#s-home .mode-note{margin:0 0 9px}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important
+  }
+  .tg-inner{animation:none!important;transform:none!important}
+  #toast{transition:none!important}
+}
+body.reduced-motion *,body.reduced-motion *::before,body.reduced-motion *::after{
+  animation-duration:.01ms!important;
+  animation-iteration-count:1!important;
+  transition-duration:.01ms!important
+}
+body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
+
 </style>
 </head>
 <body>
@@ -559,6 +626,7 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
   <button data-t="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Profile</span></button>
 </nav>
 
+<div id="toast" role="status" aria-live="polite"></div>
 <script>
 // ---- Config: your deployed Edge Function URL ----
 const CFG = { fn: "https://gdtjdmxcrrfuvgrtosbw.supabase.co/functions/v1/game" };
@@ -578,6 +646,31 @@ if (tg) {
   try { tg.setHeaderColor("#0a1428"); tg.setBackgroundColor("#0a1428"); } catch (e) {}
 }
 const $ = id => document.getElementById(id);
+
+const prefersReducedMotion = () => {
+  try {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  } catch (e) { return false; }
+};
+function syncReducedMotion() {
+  document.body.classList.toggle("reduced-motion", prefersReducedMotion());
+}
+syncReducedMotion();
+try {
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (mq.addEventListener) mq.addEventListener("change", syncReducedMotion);
+} catch (e) {}
+
+let toastTimer = 0;
+function showToast(msg, kind = "") {
+  const el = $("toast");
+  if (!el || !msg) return;
+  el.textContent = msg;
+  el.className = "show" + (kind ? " " + kind : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ""; }, 2400);
+}
+
 const fmt = n => Number(n || 0).toLocaleString("en-US");
 const TAB = { "s-home": "play", "s-result": "play", "s-ranks": "ranks", "s-rewards": "rewards", "s-profile": "profile" };
 const show = id => {
@@ -646,7 +739,10 @@ $("daily").onclick = async () => {
     setTimeout(() => card.classList.remove("bonus-pop"), 700);
     buzz("notificationOccurred", "success");
     sBonus();
-  } catch (e) {}
+    showToast("Daily bonus +" + r.next_bonus + " claimed!", "ok");
+  } catch (e) {
+    showToast(LIMITS[e.message] || "Couldn't claim daily bonus.", "warn");
+  }
   loadDaily();
 };
 
@@ -1002,13 +1098,19 @@ function addTarget(R, s) {
     y = pad + ((y - pad + spanY * 0.29) % spanY);
   }
 
-  // Gentle, readable drift so targets feel alive without making taps frustrating
-  const speedScale = mode === "easy" ? 0.65 : mode === "hard" ? 1.25 : 1;
-  const shouldMove = s.b === "g" || (s.d && (R.combo >= 3 || mode !== "easy")) || (!s.b && (s.id % 3 === 0 || R.combo >= 4));
+  // Balanced drift: slightly more targets move smoothly without overwhelming mobile taps
+  const reduced = prefersReducedMotion();
+  const speedScale = reduced ? 0.35 : (mode === "easy" ? 0.75 : mode === "hard" ? 1.32 : 1.05);
+  const shouldMove = !reduced && (
+    s.b === "g" ||
+    s.b === "h" ||
+    (s.d && (s.id % 2 === 0 || R.combo >= 2 || mode !== "easy")) ||
+    (!s.b && (s.id % 2 === 0 || R.combo >= 3))
+  );
   let vx = 0, vy = 0;
   if (shouldMove) {
-    const baseSpeed = (s.b === "g" ? 64 : s.d ? 46 : 42) * speedScale;
-    const angle = ((s.id * 137.5) % 360) * (Math.PI / 180);
+    const baseSpeed = (s.b === "g" ? 72 : s.b === "h" ? 50 : s.d ? 54 : 52) * speedScale;
+    const angle = (((s.id * 137.5) + (R.combo * 23)) % 360) * (Math.PI / 180);
     vx = Math.cos(angle) * baseSpeed;
     vy = Math.sin(angle) * baseSpeed;
   }
@@ -1048,10 +1150,18 @@ function addTarget(R, s) {
     const burstColor = s.b === "g" ? "#ffc66d" : R.combo >= 5 ? "#ffe082" : "#55e5f2";
     fx(it.x, it.y, it.size, Math.round(pts * R.mult), burstColor);
     if (R.combo >= 2) {
+      const isMilestone = R.combo % 5 === 0;
       const tag = document.createElement("div"); tag.className = "combo-pop";
-      tag.textContent = R.combo % 5 === 0 ? "×" + R.combo + " BONUS!" : "×" + R.combo + " COMBO";
+      tag.textContent = isMilestone ? "×" + R.combo + " MILESTONE!" : "×" + R.combo + " COMBO";
       tag.style.cssText = `left:${Math.max(8, it.x)}px;top:${Math.max(6, it.y - 10)}px`; $("arena").appendChild(tag);
       setTimeout(() => tag.remove(), 750);
+      if (isMilestone && !reduced) {
+        const banner = document.createElement("div");
+        banner.className = "milestone-banner";
+        banner.textContent = R.combo >= 10 ? "UNSTOPPABLE ×" + R.combo + "!" : "COMBO MILESTONE ×" + R.combo;
+        $("arena").appendChild(banner);
+        setTimeout(() => banner.remove(), 980);
+      }
     }
   });
   $("arena").appendChild(el);
