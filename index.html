@@ -430,14 +430,14 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
   position:fixed;z-index:40;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);
   transform:translateX(-50%) translateY(10px);
   max-width:min(90vw,390px);padding:10px 15px;border-radius:14px;
-  background:rgba(16,29,48,.95);border:1px solid rgba(85,229,242,.26);
+  background:rgba(16,29,48,.96);border:1px solid rgba(85,229,242,.28);
   color:var(--tx);font-size:12px;font-weight:700;letter-spacing:.15px;
-  text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.42);
+  text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.45);
   pointer-events:none;opacity:0;transition:opacity .2s ease,transform .2s ease
 }
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-#toast.warn{border-color:rgba(255,100,120,.4);color:#ff9ba7}
-#toast.ok{border-color:rgba(255,198,109,.38);color:#ffe082}
+#toast.warn{border-color:rgba(255,100,120,.42);color:#ff9ba7}
+#toast.ok{border-color:rgba(255,198,109,.4);color:#ffe082}
 
 .milestone-banner{
   position:absolute;top:40px;left:50%;transform:translateX(-50%) scale(.9);
@@ -454,24 +454,51 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
   100%{opacity:0;transform:translateX(-50%) translateY(-12px) scale(.96)}
 }
 
-/* Clean Home Screen overrides */
+/* Spacious, uncluttered Home Screen layout */
+#s-home{
+  padding-top:calc(env(safe-area-inset-top,0px) + 14px);
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 92px)
+}
 #s-home .brand-tag{display:none}
-#s-home .welcome-line{font-size:13px;color:#9ab0c7;margin:0 0 10px}
-#s-home .balance-card{padding:18px 18px 16px;border-radius:22px;background:linear-gradient(145deg,#132638 0%,#0f1e30 100%);border:1px solid rgba(108,221,235,.15)}
+#s-home .topbar{margin-bottom:10px}
+#s-home .home-wrap{max-width:440px;gap:14px;flex:1;justify-content:space-between}
+#s-home .welcome-line{font-size:13px;color:#9eb2c8;margin:0 0 10px}
+#s-home .balance-card{
+  padding:20px;border-radius:24px;
+  background:linear-gradient(145deg,#13273a 0%,#0f1e30 100%);
+  border:1px solid rgba(108,221,235,.16);
+  box-shadow:0 16px 38px rgba(0,0,0,.25)
+}
 #s-home .balance-card:before,#s-home .balance-card:after{display:none}
-#s-home .bal{margin-top:10px}
-#s-home .bal b{font-size:clamp(38px,10vw,48px)}
-#s-home #daily{margin-top:12px;min-height:40px;padding:9px 12px}
-#s-home .play-card{padding:16px 17px;margin-top:0;border-radius:20px;background:rgba(16,28,46,.88);border:1px solid var(--line)}
+#s-home .bal{margin-top:12px}
+#s-home .bal b{font-size:clamp(40px,10.5vw,50px);letter-spacing:-2px}
+#s-home #daily{margin-top:14px;min-height:42px;padding:10px 14px;border-radius:13px}
+#s-home .play-card{
+  position:relative;padding:18px 76px 18px 18px;margin-top:0;border-radius:22px;
+  background:rgba(16,28,46,.9);border:1px solid var(--line);
+  box-shadow:0 12px 28px rgba(0,0,0,.18)
+}
 #s-home .play-card:after{display:none}
-#s-home .play-card h2{font-size:18px;margin:7px 0 4px}
-#s-home .play-card p{max-width:255px;font-size:12px;color:#93a6bf}
-#s-home .play-icon{width:44px;height:44px;right:16px;bottom:16px;border-radius:14px}
-#s-home .play-icon svg{width:22px;height:22px}
-#s-home .target-legend{gap:5px;margin-top:10px;padding-right:52px}
-#s-home .legend-pill{padding:3px 7px;font-size:10px;background:rgba(255,255,255,.03)}
-#s-home .home-cta .seg{margin:0 0 6px}
-#s-home .mode-note{margin:0 0 9px}
+#s-home .play-card h2{font-size:19px;margin:8px 0 5px;letter-spacing:-.4px;text-align:left}
+#s-home .play-card p{max-width:none;font-size:12.5px;line-height:1.45;color:#95a8c2;margin:0}
+#s-home .play-icon{
+  position:absolute;right:18px;top:50%;transform:translateY(-50%);bottom:auto;
+  width:46px;height:46px;border-radius:15px
+}
+#s-home .play-icon svg{width:23px;height:23px}
+#s-home .target-legend{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;
+  margin-top:12px;padding-right:0
+}
+#s-home .legend-pill{
+  justify-content:flex-start;padding:5px 9px;border-radius:10px;
+  font-size:10.5px;background:rgba(255,255,255,.035)
+}
+#s-home .home-cta{margin-top:0}
+#s-home .home-cta .seg{margin:0 0 8px}
+#s-home .mode-note{margin:0 0 10px;font-size:11.5px}
+#s-home .home-cta .btn{min-height:56px;padding:15px 18px;border-radius:17px}
+#s-home .home-foot{margin-top:9px;gap:8px;font-size:11px}
 
 /* Reduced motion support */
 @media (prefers-reduced-motion:reduce){
