@@ -807,6 +807,101 @@ body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
   #s-home .play-card h2{max-width:235px;font-size:28px}
 }
 
+
+/* Arcade v5 — stronger game identity on Home and a proper player record. */
+#s-home{
+  background:
+    radial-gradient(ellipse at 50% 36%,rgba(24,184,205,.12),transparent 48%),
+    linear-gradient(180deg,#081321 0%,#070c16 100%);
+}
+#s-home .topbar{margin-bottom:18px}
+#s-home .brand-mark{background:#0d2735;border-color:rgba(85,229,242,.32)}
+#s-home .welcome-line{margin-bottom:18px;color:#8298ad;font-size:12px;letter-spacing:.25px}
+/* Put the actual game invitation first; points become a quiet status line. */
+#s-home .play-card{
+  order:1;position:relative;isolation:isolate;min-height:300px;margin:0 0 18px;padding:25px 20px 24px;
+  overflow:hidden;border:1px solid rgba(88,209,224,.2);border-radius:23px;
+  background:linear-gradient(150deg,rgba(17,42,59,.96),rgba(9,19,33,.98) 72%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 18px 38px rgba(0,0,0,.2);
+}
+#s-home .play-card:before{
+  content:"";position:absolute;z-index:-1;right:-24px;top:35px;width:190px;height:190px;border-radius:50%;
+  border:1px solid rgba(91,225,236,.19);box-shadow:0 0 0 13px rgba(91,225,236,.035),0 0 0 29px rgba(91,225,236,.025),0 0 0 48px rgba(91,225,236,.018);
+}
+#s-home .play-card:after{
+  content:"";position:absolute;z-index:-1;inset:0;opacity:.23;pointer-events:none;
+  background:linear-gradient(rgba(125,174,195,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(125,174,195,.12) 1px,transparent 1px);
+  background-size:29px 29px;mask-image:linear-gradient(90deg,transparent 18%,#000 100%);
+}
+#s-home .play-card-top{position:relative;z-index:2;margin-bottom:43px}
+#s-home .play-card-top .eyebrow{color:#70dbe5;font-size:9px;letter-spacing:2.2px}
+#s-home .mode-tag{border-color:rgba(112,219,229,.22);background:rgba(7,15,26,.48);color:#a9c5d2}
+#s-home .play-card h2{max-width:245px;margin:0 0 11px;font-size:clamp(32px,9vw,39px);line-height:1;letter-spacing:-1.7px}
+#s-home .play-card p{max-width:230px;color:#9bb0c1;font-size:13px;line-height:1.55}
+#s-home .play-icon{
+  right:25px;top:100px;width:92px;height:92px;border:1px solid rgba(99,224,233,.35);
+  background:rgba(15,56,70,.48);color:#8ceaf0;box-shadow:0 0 0 9px rgba(91,225,236,.045),0 10px 28px rgba(0,0,0,.2)
+}
+#s-home .play-icon svg{width:42px;height:42px}
+#s-home .hero{order:2;margin:0 0 20px}
+#s-home .balance-card{padding:0 1px 13px;border-bottom-color:rgba(166,193,226,.1)}
+#s-home .balance-label{font-size:9px;letter-spacing:1.35px}
+#s-home .bal b{font-size:23px}
+#s-home #daily{margin-top:9px}
+#s-home .home-cta{order:3;gap:0}
+#s-home .home-cta .seg{margin-bottom:9px}
+#s-home .home-cta .seg button{min-height:43px;border-radius:11px}
+#s-home .home-cta .btn{min-height:60px;border-radius:14px;background:linear-gradient(105deg,#78e6e9,#50cbd9);box-shadow:0 8px 24px rgba(46,190,204,.2);font-size:15px;letter-spacing:.25px}
+#s-home .home-foot{margin-top:12px}
+/* Player profile: identity first, then a compact scoreboard and earned items. */
+#s-profile{padding:calc(env(safe-area-inset-top,0px) + 20px) 20px calc(env(safe-area-inset-bottom,0px) + 108px);gap:0;background:linear-gradient(180deg,#091522 0%,#080e19 58%)}
+#s-profile .page-head{width:100%;max-width:480px;margin:0 auto 17px;padding-bottom:14px;border-bottom:1px solid rgba(166,193,226,.12)}
+#s-profile .page-head .eyebrow{color:#6edce5;letter-spacing:1.9px}
+#s-profile .page-head h2{font-size:27px;letter-spacing:-.8px}
+#s-profile .profile-identity{
+  position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-rows:auto auto auto;
+  align-items:center;justify-items:start;column-gap:14px;width:100%;max-width:480px;margin:0 auto 14px;padding:18px;
+  border:1px solid rgba(91,213,226,.2);border-radius:18px;background:linear-gradient(120deg,rgba(16,43,59,.92),rgba(12,25,41,.94));
+}
+#s-profile .profile-identity:before{content:"PLAYER CARD";grid-column:1/-1;grid-row:1;margin:0 0 14px;color:#73dce5;font-size:8px;font-weight:850;letter-spacing:2px}
+#s-profile .profile-identity .avatar{grid-column:1;grid-row:2/5;width:62px;height:62px;flex-basis:62px;margin:0;border:2px solid rgba(108,222,231,.35);box-shadow:0 0 0 5px rgba(108,222,231,.06)}
+#s-profile .profile-identity #pName{grid-column:2;grid-row:2;align-self:end;margin:0 0 3px!important;text-align:left;font-size:18px;line-height:1.2}
+#s-profile .profile-identity #pUser{grid-column:2;grid-row:3;text-align:left;font-size:12px;color:#9aafc2}
+#s-profile .profile-meta{grid-column:2;grid-row:4;justify-content:flex-start;margin-top:7px;font-size:10px}
+#s-profile .profile-overview{width:100%;max-width:480px;margin:0 auto 17px;padding:16px;border:1px solid rgba(166,193,226,.13);border-radius:17px;background:rgba(12,25,41,.72)}
+#s-profile .profile-overview .bal{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 14px;padding:0 0 13px;border-bottom:1px solid rgba(166,193,226,.12);text-align:left}
+#s-profile .profile-overview .bal span{font-size:9px;letter-spacing:1.3px;color:#8198ad}
+#s-profile .profile-overview .bal b{font-size:27px;color:#8de8ed}
+#s-profile .profile-stats{gap:0}
+#s-profile .profile-stat{padding:5px 4px;border:0;border-right:1px solid rgba(166,193,226,.12);border-radius:0;background:transparent}
+#s-profile .profile-stat:last-child{border-right:0}
+#s-profile .profile-stat b{font-size:22px}
+#s-profile .profile-stat span{font-size:8px;letter-spacing:.55px}
+#s-profile .local-caption{margin-top:12px;color:#637b91;font-size:9px;text-align:right}
+#s-profile .profile-achievements{width:100%;max-width:480px;margin:0 auto 18px;padding:15px;border:1px solid rgba(166,193,226,.13);border-radius:17px;background:rgba(12,25,41,.55)}
+#s-profile .profile-achievements .section-title{margin-bottom:12px}
+#s-profile .profile-achievements .section-title strong{font-size:13px}
+#s-profile .profile-achievements .badges{display:flex;flex-wrap:wrap;gap:8px}
+#s-profile .profile-achievements .badge{border:1px solid rgba(166,193,226,.12);border-radius:10px;background:rgba(255,255,255,.025);font-size:10px}
+#s-profile .profile-achievements .badge.on{border-color:rgba(255,198,109,.24);background:rgba(255,198,109,.08)}
+#s-profile .section-title{width:100%;max-width:480px;margin:0 auto 10px}
+#s-profile .list{width:100%;max-width:480px;margin:0 auto 14px;max-height:none}
+#s-profile .invite{width:100%;max-width:480px;margin:0 auto 17px;padding:15px;border:1px solid rgba(91,213,226,.16);border-radius:16px;background:rgba(12,25,41,.55)}
+#s-profile #adminOpen,#s-profile #privacyLink{width:100%;max-width:480px;margin-left:auto;margin-right:auto}
+@media(max-height:700px){
+ #s-home .play-card{min-height:270px;padding-top:21px;padding-bottom:20px}
+ #s-home .play-card-top{margin-bottom:32px}
+ #s-home .play-icon{top:91px;width:78px;height:78px}
+ #s-profile{padding-top:14px}
+}
+@media(max-width:360px){
+ #s-home .play-card{min-height:280px;padding-left:17px;padding-right:17px}
+ #s-home .play-icon{right:17px;width:72px;height:72px}
+ #s-home .play-card h2{max-width:220px;font-size:31px}
+ #s-profile .profile-identity{column-gap:11px;padding:15px}
+ #s-profile .profile-identity .avatar{width:56px;height:56px;flex-basis:56px}
+}
+
 </style>
 </head>
 <body>
