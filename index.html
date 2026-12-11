@@ -141,6 +141,13 @@ h2{margin:8px 0 18px;font-size:23px;font-weight:750;text-align:center;letter-spa
 .arena-badge.rush{color:#ff9aa6;background:rgba(255,100,120,.14);border:1px solid rgba(255,100,120,.35);box-shadow:0 6px 20px rgba(0,0,0,.28)}
 .tg{position:absolute;left:0;top:0;touch-action:manipulation;filter:drop-shadow(0 5px 12px rgba(0,0,0,.28));cursor:pointer;-webkit-user-select:none;user-select:none;will-change:transform}
 .tg-inner{width:100%;height:100%;animation-name:shrink;animation-timing-function:linear;animation-fill-mode:forwards;animation-duration:inherit}
+.tg.escape{filter:drop-shadow(0 0 9px rgba(255,198,109,.78))}
+.tg.escape:after{content:"LAST CHANCE";position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:8px;font-weight:900;letter-spacing:1px;color:#ffd28b;white-space:nowrap;text-shadow:0 1px 5px #07101d;animation:escapeCue .22s ease-in-out infinite alternate}
+@keyframes escapeCue{from{opacity:.55}to{opacity:1}}
+.precision-tag{position:absolute;z-index:6;pointer-events:none;font-size:10px;font-weight:950;letter-spacing:1.1px;color:#dffcff;text-shadow:0 2px 9px rgba(0,0,0,.8);animation:precisionRise .62s ease-out forwards;white-space:nowrap}
+.precision-tag.perfect{color:#ffe09a}
+.precision-tag.great{color:#8ef1ec}
+@keyframes precisionRise{0%{opacity:0;transform:translateY(5px) scale(.9)}18%{opacity:1}100%{opacity:0;transform:translateY(-23px) scale(1.04)}}
 .tg-inner svg{width:100%;height:100%;display:block}
 @keyframes shrink{0%{transform:scale(.82);opacity:.7}12%{transform:scale(1);opacity:1}100%{transform:scale(.56);opacity:1}}
 .fx{position:absolute;pointer-events:none;border-radius:50%;border:2.5px solid var(--fx-c,var(--cyan));animation:burst .45s ease-out forwards}
@@ -1134,7 +1141,7 @@ function drawHud(healed = false) {
 
 function resetArena() {
   const ar = $("arena");
-  ar.querySelectorAll(".tg,.fx,.pt,.combo-pop").forEach(el => el.remove());
+  ar.querySelectorAll(".tg,.fx,.pt,.combo-pop,.precision-tag").forEach(el => el.remove());
   ar.classList.remove("fever", "rush", "miss");
   $("time").classList.remove("rush");
   $("barfill").classList.remove("rush");
@@ -1182,12 +1189,21 @@ function tick(frameNow = performance.now()) {
     if (it.vx || it.vy) {
       const maxX = Math.max(pad, a.width - it.size - pad);
       const maxY = Math.max(pad, a.height - it.size - pad);
+      const age = now - it.startAt;
+      // Each server-issued target gets one readable movement style; no target data is changed.
+      if (it.pattern === "zigzag") it.vy = it.baseVy + Math.sin(age / 145) * it.speed * .62;
+      else if (it.pattern === "waver") it.vx = it.baseVx + Math.sin(age / 330) * it.speed * .48;
+      // A small, signalled last-chance dash adds urgency without changing its expiry time.
+      const lifeLeft = it.s.t + it.s.life - now;
+      if (!it.dashed && it.canDash && lifeLeft <= 430 && lifeLeft > 0) {
+        it.dashed = true; it.vx *= 1.9; it.vy *= 1.9; it.el.classList.add("escape");
+      }
       it.x += it.vx * dt;
       it.y += it.vy * dt;
-      if (it.x <= pad) { it.x = pad; it.vx = Math.abs(it.vx); }
-      else if (it.x >= maxX) { it.x = maxX; it.vx = -Math.abs(it.vx); }
-      if (it.y <= pad) { it.y = pad; it.vy = Math.abs(it.vy); }
-      else if (it.y >= maxY) { it.y = maxY; it.vy = -Math.abs(it.vy); }
+      if (it.x <= pad) { it.x = pad; it.vx = Math.abs(it.vx); it.baseVx = Math.abs(it.baseVx); }
+      else if (it.x >= maxX) { it.x = maxX; it.vx = -Math.abs(it.vx); it.baseVx = -Math.abs(it.baseVx); }
+      if (it.y <= pad) { it.y = pad; it.vy = Math.abs(it.vy); it.baseVy = Math.abs(it.baseVy); }
+      else if (it.y >= maxY) { it.y = maxY; it.vy = -Math.abs(it.vy); it.baseVy = -Math.abs(it.baseVy); }
       it.el.style.transform = `translate3d(${it.x.toFixed(1)}px,${it.y.toFixed(1)}px,0)`;
     }
   }
@@ -1251,11 +1267,16 @@ function addTarget(R, s) {
   inner.innerHTML = s.d ? DECOY : s.b === "g" ? GOLD : s.b === "h" ? HEART : BULL;
   el.appendChild(inner);
 
-  const it = { s, el, done: false, x, y, size, vx, vy }; R.live.push(it);
+  const pattern = ["drift", "zigzag", "waver", "diagonal"][s.id % 4];
+  const it = { s, el, done: false, x, y, size, vx, vy, baseVx: vx, baseVy: vy,
+    speed: Math.hypot(vx, vy) || 52 * speedScale, pattern, startAt: s.t,
+    canDash: !reduced && !s.d && !s.b && s.id % 3 === 0, dashed: false };
+  R.live.push(it);
   el.addEventListener("pointerdown", e => {
     e.preventDefault();
     if (it.done || R.over || R !== st) return;
     R.taps.push({ id: s.id, t: Math.round(performance.now() - R.t0) });
+    const hitRect = el.getBoundingClientRect();
     release(R, it);
     if (s.d) {
       sDecoy();
@@ -1277,16 +1298,28 @@ function addTarget(R, s) {
     if (s.b === "g") sBonus(); else sHit();
     const burstColor = s.b === "g" ? "#ffc66d" : R.combo >= 5 ? "#ffe082" : "#55e5f2";
     fx(it.x, it.y, it.size, Math.round(pts * R.mult), burstColor);
+    // Precision is cosmetic feedback only; scoring remains entirely server-verified.
+    const rect = hitRect;
+    const dx = (e.clientX - (rect.left + rect.width / 2)) / (Math.max(1, rect.width / 2));
+    const dy = (e.clientY - (rect.top + rect.height / 2)) / (Math.max(1, rect.height / 2));
+    const accuracy = Math.hypot(dx, dy);
+    const grade = accuracy <= .22 ? "PERFECT" : accuracy <= .52 ? "GREAT" : "HIT";
+    const precision = document.createElement("div");
+    precision.className = "precision-tag" + (grade === "PERFECT" ? " perfect" : grade === "GREAT" ? " great" : "");
+    precision.textContent = grade;
+    precision.style.left = `${Math.max(8, it.x + it.size / 2 - 24)}px`;
+    precision.style.top = `${Math.max(28, it.y - 8)}px`;
+    $("arena").appendChild(precision); setTimeout(() => precision.remove(), 650);
     if (R.combo >= 2) {
-      const isMilestone = R.combo % 5 === 0;
+      const isMilestone = [3, 5, 8, 10, 15].includes(R.combo);
       const tag = document.createElement("div"); tag.className = "combo-pop";
-      tag.textContent = isMilestone ? "×" + R.combo + " MILESTONE!" : "×" + R.combo + " COMBO";
+      tag.textContent = isMilestone ? "×" + R.combo + (R.combo >= 10 ? " ON FIRE!" : " STREAK!") : "×" + R.combo + " COMBO";
       tag.style.cssText = `left:${Math.max(8, it.x)}px;top:${Math.max(6, it.y - 10)}px`; $("arena").appendChild(tag);
       setTimeout(() => tag.remove(), 750);
       if (isMilestone && !reduced) {
         const banner = document.createElement("div");
         banner.className = "milestone-banner";
-        banner.textContent = R.combo >= 10 ? "UNSTOPPABLE ×" + R.combo + "!" : "COMBO MILESTONE ×" + R.combo;
+        banner.textContent = R.combo >= 15 ? "LEGENDARY ×" + R.combo + "!" : R.combo >= 10 ? "ON FIRE ×" + R.combo + "!" : "STREAK ×" + R.combo + "!";
         $("arena").appendChild(banner);
         setTimeout(() => banner.remove(), 980);
       }
