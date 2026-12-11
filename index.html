@@ -624,6 +624,82 @@ body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
   #s-result .result-stat:nth-child(3){transition:none}
 }
 
+
+
+/* Arcade v3: clearer play-first hierarchy, with restrained visual detail. */
+#s-home .balance-card{
+  padding:15px 17px 14px;border-radius:18px;
+  background:linear-gradient(125deg,#122438 0%,#102033 72%,#102631 100%);
+  border-color:rgba(85,229,242,.12);box-shadow:0 10px 28px rgba(0,0,0,.2)
+}
+#s-home .balance-card:before{width:150px;height:150px;right:-72px;top:-105px;background:rgba(75,224,239,.09)}
+#s-home .balance-card:after{display:none}
+#s-home .balance-head{align-items:center}
+#s-home .balance-label{font-size:10px;letter-spacing:1.05px;text-transform:uppercase;color:#91a5bc}
+#s-home .balance-chip{font-size:9px;padding:5px 8px}
+#s-home .bal{margin-top:8px}
+#s-home .bal b{font-size:34px;letter-spacing:-1.5px}
+#s-home .bal span{margin-top:3px;font-size:10px}
+#s-home #daily{margin-top:12px;min-height:38px;padding:8px 12px;font-size:11px;border-radius:11px}
+#s-home .play-card{
+  min-height:206px;padding:19px 18px 16px;margin-top:0;border-radius:22px;
+  background:linear-gradient(145deg,#13263a 0%,#0e1a2b 66%,#101e2e 100%);
+  border:1px solid rgba(85,229,242,.18);box-shadow:0 17px 36px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.035)
+}
+#s-home .play-card:before{content:"";position:absolute;right:27px;top:59px;width:76px;height:76px;border:1px solid rgba(85,229,242,.15);border-radius:50%;box-shadow:0 0 0 11px rgba(85,229,242,.025),0 0 0 23px rgba(85,229,242,.018);pointer-events:none}
+#s-home .play-card-top{margin-bottom:15px}
+#s-home .play-card-top .eyebrow{color:#83a0b8;letter-spacing:1.8px}
+#s-home .mode-tag{color:#b5e9ed;background:rgba(85,229,242,.075);border-color:rgba(85,229,242,.16)}
+#s-home .play-card h2{font-size:23px;line-height:1.12;max-width:245px;margin:0 0 8px;letter-spacing:-.8px}
+#s-home .play-card p{max-width:245px;padding-right:0;font-size:12px;line-height:1.5;color:#9aadc2}
+#s-home .play-icon{right:23px;top:72px;width:58px;height:58px;border-radius:50%;background:rgba(85,229,242,.07);border:1px solid rgba(85,229,242,.2);color:#83e8ef}
+#s-home .play-icon svg{width:30px;height:30px}
+#s-home .target-legend{margin-top:20px;gap:5px}
+#s-home .legend-pill{font-size:9.5px;padding:6px 4px;background:rgba(5,12,22,.3);border-color:rgba(166,193,226,.1)}
+#s-home .home-cta{margin-top:auto;padding-top:2px}
+#s-home .home-cta .seg{background:rgba(5,12,22,.48);border-color:rgba(166,193,226,.1)}
+#s-home .home-cta .seg button{min-height:34px}
+#s-home .mode-note{min-height:16px;color:#9aadc2}
+#s-home .home-cta .btn{min-height:56px;border-radius:15px;letter-spacing:.1px}
+#s-home .home-foot{font-size:10px;color:#71849d}
+.game-kicker{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;margin:1px 0 7px;color:#7f91aa;font-size:9px;font-weight:850;letter-spacing:1.55px}
+.game-kicker span:last-child{color:#9cb2c7;letter-spacing:1.1px}
+#s-game .hud{margin:3px 0 0}
+#s-game .bar{margin:10px 0 13px;height:4px}
+#arena{
+  border-color:rgba(112,158,192,.2);border-radius:21px;
+  background-color:#0c1726;
+  background-image:linear-gradient(rgba(114,157,190,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(114,157,190,.035) 1px,transparent 1px),radial-gradient(ellipse at 50% 48%,rgba(28,66,91,.17),transparent 70%);
+  background-size:32px 32px,32px 32px,100% 100%;
+  box-shadow:inset 0 0 55px rgba(0,0,0,.22)
+}
+.tg{z-index:2}
+.tg.feint-ready:before{
+  content:"";position:absolute;inset:-5px;border:1px solid rgba(255,198,109,.72);border-radius:50%;
+  animation:feintTell .24s ease-in-out infinite alternate;pointer-events:none
+}
+.tg.feint:before{
+  content:"";position:absolute;inset:-7px;border:2px solid rgba(255,198,109,.8);border-radius:50%;
+  animation:feintSnap .3s ease-out forwards;pointer-events:none
+}
+@keyframes feintTell{from{opacity:.35;transform:scale(.96)}to{opacity:.95;transform:scale(1.08)}}
+@keyframes feintSnap{from{opacity:1;transform:scale(.88)}to{opacity:0;transform:scale(1.35)}}
+#arena .arena-badge{backdrop-filter:blur(8px)}
+@media(max-height:680px){
+  #s-home .balance-card{padding:11px 14px}
+  #s-home .bal{margin-top:5px}
+  #s-home .bal b{font-size:29px}
+  #s-home .bal span{display:none}
+  #s-home #daily{margin-top:8px;min-height:33px;padding:6px 9px}
+  #s-home .play-card{min-height:182px;padding:14px 15px 12px}
+  #s-home .play-card-top{margin-bottom:11px}
+  #s-home .play-card h2{font-size:20px}
+  #s-home .play-icon{top:57px;right:18px;width:50px;height:50px}
+  #s-home .target-legend{margin-top:14px}
+  #s-home .home-cta .btn{min-height:49px}
+}
+@media(prefers-reduced-motion:reduce){.tg.feint-ready:before,.tg.feint:before{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -634,7 +710,7 @@ body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
   <div class="topbar">
     <div class="brand">
       <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></div>
-      <div><div class="brand-name">TARGET TAP</div><div class="brand-tag">Focus. Tap. Score.</div></div>
+      <div><div class="brand-name">TARGET TAP</div><div class="brand-tag">REFLEX ARCADE</div></div>
     </div>
     <div class="top-actions">
       <div class="streak" id="streak" hidden>
@@ -656,9 +732,9 @@ body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
       </div>
     </div>
     <div class="play-card">
-      <div class="play-card-top"><span class="eyebrow">READY WHEN YOU ARE</span><span class="mode-tag">QUICK ROUND</span></div>
+      <div class="play-card-top"><span class="eyebrow">THE ARCADE</span><span class="mode-tag">20 SECOND RUN</span></div>
       <h2>Test your reflexes.</h2>
-      <p>Tap targets before they shrink away, keep your combo alive and watch for moving decoys.</p>
+      <p>Read the movement. Ignore the decoys. Keep your streak alive.</p>
       <div class="target-legend" aria-label="Target guide">
         <span class="legend-pill"><i class="legend-dot red"></i>Hit +10</span>
         <span class="legend-pill"><i class="legend-dot blue"></i>Decoy -1♥</span>
@@ -670,13 +746,14 @@ body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
     <div class="home-cta">
       <div class="seg" id="modeSeg"><button data-m="easy">Easy</button><button data-m="normal" class="on">Normal</button><button data-m="hard">Hard</button></div>
       <div class="mode-note" id="modeNote"></div>
-      <button class="btn" id="play"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg>Start playing</button>
+      <button class="btn" id="play"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg>Enter the arena</button>
       <div class="home-foot"><span>20 seconds</span><i></i><span>3 lives</span><i></i><span>Earn points</span></div>
     </div>
   </div>
 </section>
 
 <section class="screen" id="s-game">
+  <div class="game-kicker"><span>LIVE ROUND</span><span id="gameModeLabel">NORMAL MODE</span></div>
   <div class="hud"><span class="lives" id="lives"></span><div class="hud-center"><span class="score" id="score">0</span><span class="combo" id="combo">COMBO ×2</span></div><span class="time" id="time">20.0</span></div>
   <div class="bar"><i id="barfill"></i></div>
   <div id="arena"><div class="arena-badge" id="arenaBadge"></div></div>
@@ -1154,6 +1231,7 @@ $("play").onclick = $("again").onclick = async () => {
     const r = await api("start", { mode });
     st = { id: r.round_id, sched: r.schedule, mult: r.mult || 1, next: 0, live: [], taps: [], hits: 0, points: 0, lives: LIVES, combo: 0, bestCombo: 0, misses: 0, t0: performance.now(), lastFrame: performance.now(), over: false, raf: 0 };
     sStart();
+    $("gameModeLabel").textContent = mode.toUpperCase() + " MODE";
     resetArena(); drawHud(); show("s-game");
     const loop = ts => {
       if (!st || st.over || st !== R_REF) return;
@@ -1190,14 +1268,36 @@ function tick(frameNow = performance.now()) {
       const maxX = Math.max(pad, a.width - it.size - pad);
       const maxY = Math.max(pad, a.height - it.size - pad);
       const age = now - it.startAt;
-      // Each server-issued target gets one readable movement style; no target data is changed.
-      if (it.pattern === "zigzag") it.vy = it.baseVy + Math.sin(age / 145) * it.speed * .62;
-      else if (it.pattern === "waver") it.vx = it.baseVx + Math.sin(age / 330) * it.speed * .48;
-      // A small, signalled last-chance dash adds urgency without changing its expiry time.
+      // Movement changes only the presentation of server-issued targets; IDs, timing and scoring stay untouched.
+      it.vx = it.baseVx; it.vy = it.baseVy;
+      if (it.pattern === "zigzag") {
+        it.vy = it.baseVy + Math.sin(age / 145) * it.speed * .72;
+      } else if (it.pattern === "waver") {
+        it.vx = it.baseVx + Math.sin(age / 285) * it.speed * .58;
+      } else if (it.pattern === "diagonal") {
+        it.vx = it.baseVx + Math.sin(age / 410) * it.speed * .2;
+        it.vy = it.baseVy + Math.cos(age / 410) * it.speed * .2;
+      }
+      // Hard mode adds one clearly telegraphed direction change, not a surprise hitbox change.
+      if (it.canFeint) {
+        const feintAt = it.s.life * .54;
+        if (!it.feinted && !it.feintReady && age >= feintAt - 260) {
+          it.feintReady = true; it.el.classList.add("feint-ready");
+        }
+        if (!it.feinted && age >= feintAt) {
+          it.feinted = true; it.feintReady = false; it.el.classList.remove("feint-ready");
+          it.baseVx *= -1; it.baseVy *= -1; it.vx *= -1; it.vy *= -1;
+          it.el.classList.add("feint");
+          setTimeout(() => it.el && it.el.classList.remove("feint"), 320);
+        }
+      }
+      // The final dash is signalled and temporary; target expiry remains server-controlled.
       const lifeLeft = it.s.t + it.s.life - now;
       if (!it.dashed && it.canDash && lifeLeft <= 430 && lifeLeft > 0) {
-        it.dashed = true; it.vx *= 1.9; it.vy *= 1.9; it.el.classList.add("escape");
+        it.dashed = true; it.dashUntil = now + 300; it.el.classList.add("escape");
       }
+      const dashBoost = it.dashUntil && now < it.dashUntil ? 1.7 : 1;
+      it.vx *= dashBoost; it.vy *= dashBoost;
       it.x += it.vx * dt;
       it.y += it.vy * dt;
       if (it.x <= pad) { it.x = pad; it.vx = Math.abs(it.vx); it.baseVx = Math.abs(it.baseVx); }
@@ -1244,12 +1344,11 @@ function addTarget(R, s) {
 
   // Balanced drift: slightly more targets move smoothly without overwhelming mobile taps
   const reduced = prefersReducedMotion();
-  const speedScale = reduced ? 0.35 : (mode === "easy" ? 0.75 : mode === "hard" ? 1.32 : 1.05);
+  const speedScale = reduced ? 0.35 : (mode === "easy" ? 0.78 : mode === "hard" ? 1.25 : 1.02);
   const shouldMove = !reduced && (
-    s.b === "g" ||
-    s.b === "h" ||
-    (s.d && (s.id % 2 === 0 || R.combo >= 2 || mode !== "easy")) ||
-    (!s.b && (s.id % 2 === 0 || R.combo >= 3))
+    s.b === "g" || s.b === "h" ||
+    (mode === "easy" ? (s.d && s.id % 2 === 0) || (!s.d && !s.b && s.id % 4 === 0) :
+      mode === "hard" ? true : (s.d ? s.id % 2 === 0 || R.combo >= 2 : s.id % 2 === 0 || R.combo >= 3))
   );
   let vx = 0, vy = 0;
   if (shouldMove) {
@@ -1267,10 +1366,14 @@ function addTarget(R, s) {
   inner.innerHTML = s.d ? DECOY : s.b === "g" ? GOLD : s.b === "h" ? HEART : BULL;
   el.appendChild(inner);
 
-  const pattern = ["drift", "zigzag", "waver", "diagonal"][s.id % 4];
+  const patterns = mode === "easy" ? ["drift", "waver"] :
+    mode === "hard" ? ["zigzag", "waver", "diagonal", "feint"] : ["drift", "zigzag", "waver", "diagonal"];
+  const pattern = patterns[s.id % patterns.length];
   const it = { s, el, done: false, x, y, size, vx, vy, baseVx: vx, baseVy: vy,
     speed: Math.hypot(vx, vy) || 52 * speedScale, pattern, startAt: s.t,
-    canDash: !reduced && !s.d && !s.b && s.id % 3 === 0, dashed: false };
+    canDash: !reduced && !s.d && !s.b && mode !== "easy" && (mode === "hard" ? s.id % 3 === 0 : s.id % 5 === 0),
+    canFeint: !reduced && mode === "hard" && !s.d && !s.b && s.id % 4 === 0,
+    dashed: false, feinted: false, feintReady: false, dashUntil: 0 };
   R.live.push(it);
   el.addEventListener("pointerdown", e => {
     e.preventDefault();
@@ -1304,24 +1407,26 @@ function addTarget(R, s) {
     const dy = (e.clientY - (rect.top + rect.height / 2)) / (Math.max(1, rect.height / 2));
     const accuracy = Math.hypot(dx, dy);
     const grade = accuracy <= .22 ? "PERFECT" : accuracy <= .52 ? "GREAT" : "HIT";
-    const precision = document.createElement("div");
-    precision.className = "precision-tag" + (grade === "PERFECT" ? " perfect" : grade === "GREAT" ? " great" : "");
-    precision.textContent = grade;
-    precision.style.left = `${Math.max(8, it.x + it.size / 2 - 24)}px`;
-    precision.style.top = `${Math.max(28, it.y - 8)}px`;
-    $("arena").appendChild(precision); setTimeout(() => precision.remove(), 650);
-    if (R.combo >= 2) {
-      const isMilestone = [3, 5, 8, 10, 15].includes(R.combo);
+    if (grade !== "HIT") {
+      const precision = document.createElement("div");
+      precision.className = "precision-tag" + (grade === "PERFECT" ? " perfect" : " great");
+      precision.textContent = grade;
+      precision.style.left = `${Math.max(8, it.x + it.size / 2 - 24)}px`;
+      precision.style.top = `${Math.max(28, it.y - 8)}px`;
+      $("arena").appendChild(precision); setTimeout(() => precision.remove(), 650);
+    }
+    const isMilestone = R.combo === 3 || R.combo === 8 || (R.combo >= 5 && R.combo % 5 === 0);
+    if (isMilestone) {
       const tag = document.createElement("div"); tag.className = "combo-pop";
-      tag.textContent = isMilestone ? "×" + R.combo + (R.combo >= 10 ? " ON FIRE!" : " STREAK!") : "×" + R.combo + " COMBO";
+      tag.textContent = "×" + R.combo + (R.combo >= 10 ? " STREAK" : " COMBO");
       tag.style.cssText = `left:${Math.max(8, it.x)}px;top:${Math.max(6, it.y - 10)}px`; $("arena").appendChild(tag);
       setTimeout(() => tag.remove(), 750);
-      if (isMilestone && !reduced) {
+      if (!reduced) {
         const banner = document.createElement("div");
         banner.className = "milestone-banner";
-        banner.textContent = R.combo >= 15 ? "LEGENDARY ×" + R.combo + "!" : R.combo >= 10 ? "ON FIRE ×" + R.combo + "!" : "STREAK ×" + R.combo + "!";
+        banner.textContent = R.combo >= 15 ? "ON FIRE ×" + R.combo : "STREAK ×" + R.combo;
         $("arena").appendChild(banner);
-        setTimeout(() => banner.remove(), 980);
+        setTimeout(() => banner.remove(), 900);
       }
     }
   });
@@ -1425,7 +1530,7 @@ function loadRewards() { refreshAds(); loadShop(); loadTasks(); }
 
 
 // ---- Difficulty modes ----
-const MODE_NOTE = { easy: "Easy: slower targets, 80% points", normal: "Normal: standard points", hard: "Hard: faster targets, 130% points" };
+const MODE_NOTE = { easy: "A calmer pace · fewer moving targets", normal: "A balanced mix of movement and decoys", hard: "Fast movement · feints · last-second dashes" };
 function drawMode() {
   document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === mode));
   $("modeNote").textContent = MODE_NOTE[mode];
