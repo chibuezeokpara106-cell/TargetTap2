@@ -601,6 +601,22 @@ body.reduced-motion *,body.reduced-motion *::before,body.reduced-motion *::after
 }
 body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
 
+
+/* Final restrained polish: keep the existing dark/cyan visual language consistent. */
+#s-result .result-stat:nth-child(3){
+  border-color:rgba(85,229,242,.2);
+  background:linear-gradient(145deg,rgba(85,229,242,.075),rgba(13,25,42,.72))
+}
+#s-result .result-stat:nth-child(3) b{color:var(--cyan)}
+.btn,.mini,.icon,#nav button,.seg button{
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .16s ease,filter .16s ease,background-color .18s ease,color .18s ease,box-shadow .18s ease
+}
+.btn:active,.mini:active,.icon:active{transform:translateY(1px) scale(.975)}
+@media(prefers-reduced-motion:reduce){
+  #s-result .result-stat:nth-child(3){transition:none}
+}
+
 </style>
 </head>
 <body>
@@ -755,7 +771,7 @@ const comboPts = c => PTS + (c % 5 === 0 ? 10 : 0);
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) {
   tg.ready(); tg.expand();
-  try { tg.setHeaderColor("#0a1428"); tg.setBackgroundColor("#0a1428"); } catch (e) {}
+  try { tg.setHeaderColor("#080d18"); tg.setBackgroundColor("#080d18"); } catch (e) {}
 }
 const $ = id => document.getElementById(id);
 
