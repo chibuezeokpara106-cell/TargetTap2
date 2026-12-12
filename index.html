@@ -1002,6 +1002,34 @@ body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
   #s-home .home-foot{display:none}
 }
 
+.pu-bar{display:flex;gap:8px;width:100%;max-width:480px;margin-top:10px}
+.pu{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 6px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--tx);font:inherit;font-size:13px;font-weight:700}
+.pu b{min-width:20px;padding:2px 6px;border-radius:10px;background:rgba(85,229,242,.14);color:var(--cyan);font-size:12px}
+.pu:disabled{opacity:.35}
+.pu.active{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(85,229,242,.18)}
+.xpbox{width:100%;margin-top:14px}
+.xp-top{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);margin-bottom:6px}
+.xp-top b{color:var(--gold)}
+.xp-bar{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.xp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffc66d,#ffdf9a);border-radius:4px;transition:width .5s}
+.xp-line{color:var(--gold);font-size:13px;font-weight:700;min-height:18px}
+.btn.gold{background:linear-gradient(135deg,#ffd27a,#f2b53a);color:#2a1a00;box-shadow:none}
+.skins{display:flex;flex-wrap:wrap;gap:8px;width:100%;max-width:480px;margin-bottom:12px}
+.skin{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--tx);font:inherit;font-size:12px}
+.skin svg{width:22px;height:22px}
+.skin.on{border-color:var(--cyan);color:var(--cyan)}
+.skin:disabled{opacity:.45}
+.league-head{width:100%;padding:12px 14px;margin-bottom:10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:13px;color:var(--mu)}
+.league-head b{color:var(--gold)}
+.row.up{box-shadow:inset 3px 0 0 #3ddc97}
+.row.down{box-shadow:inset 3px 0 0 #ff6478}
+#chestModal{position:fixed;inset:0;background:rgba(5,9,16,.86);display:flex;align-items:center;justify-content:center;z-index:60}
+#chestModal[hidden]{display:none}
+.chest-card{width:min(86vw,340px);padding:26px 20px;border-radius:22px;border:1px solid rgba(255,198,109,.35);background:linear-gradient(180deg,#171f31,#0d1320);text-align:center}
+.chest-card svg{width:84px;height:84px;margin-bottom:6px}
+.chest-card h3{margin:0 0 4px;font-size:15px;color:var(--mu);font-weight:600}
+.chest-prize{font-size:30px;font-weight:800;color:var(--gold);margin:8px 0 18px}
+.admin-box{width:100%;max-width:480px;margin-bottom:18px}
 </style>
 </head>
 <body>
@@ -1031,16 +1059,17 @@ body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
         <div class="balance-head"><span class="balance-label">YOUR POINTS BALANCE</span><span class="balance-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 2.7 6.1L21 9l-4.6 4.4 1.1 6.3L12 16.6 6.5 19.7l1.1-6.3L3 9l6.3-.9L12 2z"/></svg> POINTS EARNED</span></div>
         <div class="bal"><b id="bal">0</b><span>Available points</span></div>
         <button id="daily" hidden></button>
+        <div class="xpbox" id="xpBox" hidden><div class="xp-top"><b id="lvl">Level 1</b><span id="xpTxt"></span></div><div class="xp-bar"><i id="xpFill"></i></div></div>
       </div>
     </div>
     <div class="play-card">
-      <div class="play-card-top"><span class="eyebrow">THE ARCADE</span><span class="mode-tag">20 SECOND RUN</span></div>
+      <div class="play-card-top"><span class="eyebrow">THE ARCADE</span><span class="mode-tag">30 SECOND RUN</span></div>
       <h2>Ready, aim, tap.</h2>
       <p>Track the targets. Ignore the decoys. Keep your streak alive.</p>
       <div class="target-legend" aria-label="Target guide">
-        <span class="legend-pill"><i class="legend-dot red"></i>Hit +10</span>
+        <span class="legend-pill"><i class="legend-dot red"></i>Hit +3</span>
         <span class="legend-pill"><i class="legend-dot blue"></i>Decoy -1♥</span>
-        <span class="legend-pill"><i class="legend-dot gold"></i>Gold +50</span>
+        <span class="legend-pill"><i class="legend-dot gold"></i>Gold +15</span>
         <span class="legend-pill"><i class="legend-dot heart"></i>Heart +1♥</span>
       </div>
       <div class="play-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M22 12h-3M12 22v-3M2 12h3"/></svg></div>
@@ -1049,7 +1078,7 @@ body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
       <div class="seg" id="modeSeg"><button data-m="easy">Easy</button><button data-m="normal" class="on">Normal</button><button data-m="hard">Hard</button></div>
       <div class="mode-note" id="modeNote"></div>
       <button class="btn" id="play"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg>Enter the arena</button>
-      <div class="home-foot"><span>20 seconds</span><i></i><span>3 lives</span><i></i><span>Earn points</span></div>
+      <div class="home-foot"><span>30 seconds</span><i></i><span>3 lives</span><i></i><span>Earn points</span></div>
     </div>
   </div>
 </section>
@@ -1059,6 +1088,11 @@ body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
   <div class="hud"><span class="lives" id="lives"></span><div class="hud-center"><span class="score" id="score">0</span><span class="combo" id="combo">COMBO ×2</span></div><span class="time" id="time">20.0</span></div>
   <div class="bar"><i id="barfill"></i></div>
   <div id="arena"><div class="arena-badge" id="arenaBadge"></div></div>
+  <div class="pu-bar" id="puBar">
+    <button class="pu" data-k="s">Shield <b>0</b></button>
+    <button class="pu" data-k="d">×2 points <b>0</b></button>
+    <button class="pu" data-k="t">+3 sec <b>0</b></button>
+  </div>
 </section>
 
 <section class="screen center tabs" id="s-result">
@@ -1066,9 +1100,11 @@ body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
   <div class="eyebrow">ROUND COMPLETE</div>
   <div class="big" id="earned">+0</div>
   <div class="muted" id="hitsTxt"></div>
+  <div class="xp-line" id="xpGain"></div>
   <div class="result-stats" id="resultStats"></div>
   <div class="muted" id="resultNote"></div>
   <div class="bal"><b id="bal2">0</b><span>YOUR TOTAL POINTS</span></div>
+  <button class="btn gold" id="chestBtn" hidden></button>
   <button class="btn alt" id="adResult" hidden></button>
   
   <button class="btn" id="again">Play again <span aria-hidden="true">→</span></button>
@@ -1076,13 +1112,14 @@ body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
 
 <section class="screen tabs" id="s-ranks">
   <div class="page-head"><div class="eyebrow">THE COMPETITION</div><h2>Top players</h2><p>See who's leading the Target Tap leaderboard.</p></div>
-  <div class="seg" id="seg"><button data-p="all" class="on">All time</button><button data-p="week">This week</button></div>
+  <div class="seg" id="seg"><button data-p="all" class="on">All time</button><button data-p="week">This week</button><button data-p="league">League</button></div>
   <div class="section-title"><strong>Leaderboard</strong><span>POINTS</span></div>
   <div class="list" id="rankList"></div>
 </section>
 
 <section class="screen tabs" id="s-rewards">
   <div class="page-head"><div class="eyebrow">EARN MORE</div><h2>Rewards</h2><p>Watch ads for bonus points and spend points in the shop.</p></div>
+  <div class="reward-card"><div><b>Lucky chests</b><span id="chestInfo">Loading…</span></div><button class="mini" id="chestRewards">Open</button></div>
   <div class="reward-card"><div><b>Watch an ad</b><span id="adInfo">Loading…</span></div><button class="mini" id="adRewards">Watch</button></div>
   
   <div id="taskBox" hidden>
@@ -1111,6 +1148,9 @@ body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
     <div class="muted" id="inviteText"></div>
     <button class="btn" id="inviteBtn">Invite a friend</button>
   </div>
+  <div class="section-title"><strong>Target skins</strong><span id="skinInfo"></span></div>
+  <div class="skins" id="skins"></div>
+  <div class="muted" id="puInv" style="margin-bottom:16px;max-width:none"></div>
   <div class="profile-achievements">
     <div class="section-title"><strong>Achievements</strong><span id="achCount"></span></div>
     <div class="badges" id="badges"></div>
@@ -1126,6 +1166,11 @@ body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
   <div class="admin-grid" id="adminStats"></div>
   <div class="section-title"><strong>Ban or unban a player</strong></div>
   <div class="admin-row"><input id="banId" inputmode="numeric" placeholder="Telegram ID"><button class="mini" id="banBtn">Ban</button><button class="mini" id="unbanBtn">Unban</button></div>
+  <div class="section-title"><strong>Maintenance mode</strong></div>
+  <div class="admin-box"><div class="muted" id="mtState" style="max-width:none"></div>
+    <div class="admin-row" style="margin:10px 0 0"><input id="mtMsg" placeholder="Message for players (optional)"><button class="mini" id="mtBtn">Turn ON</button></div></div>
+  <div class="section-title"><strong>Add or remove points</strong></div>
+  <div class="admin-row"><input id="adjId" inputmode="numeric" placeholder="Telegram ID"><input id="adjAmt" inputmode="numeric" placeholder="e.g. -500"><button class="mini" id="adjBtn">Apply</button></div>
   <div class="section-title"><strong>Pending redemptions</strong></div>
   <div class="list" id="adminRed"></div>
   <div class="section-title"><strong>Recent suspicious activity</strong></div>
@@ -1140,11 +1185,12 @@ body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
   <button data-t="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Profile</span></button>
 </nav>
 
+<div id="chestModal" hidden><div class="chest-card"><svg viewBox="0 0 64 64" fill="none" stroke="#f2b53a" stroke-width="2.6" stroke-linejoin="round"><rect x="8" y="26" width="48" height="26" rx="4" fill="#2a2010"/><path d="M8 30c0-10 10-16 24-16s24 6 24 16z" fill="#3a2a10"/><path d="M28 26h8v10h-8z" fill="#f2b53a"/></svg><h3>Lucky chest</h3><div class="chest-prize" id="chestPrize"></div><button class="btn gold" id="chestOk">Nice!</button></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 // ---- Config: your deployed Edge Function URL ----
 const CFG = { fn: "https://gdtjdmxcrrfuvgrtosbw.supabase.co/functions/v1/game" };
-const PTS = 10, ROUND_MS = 20000, LIVES = 3;
+const PTS = 3, ROUND_MS = 30000, LIVES = 3;
 const AD = { zone: "12451916" };
 const INVITE_BASE = "https://t.me/TargetTap2Bot/play";
 const ADSGRAM_TASK_BLOCK = "task-64634";   // your AdsGram Task block ID, for example "task-12345"
@@ -1152,7 +1198,7 @@ const PRIVACY_URL = "https://chibuezeokpara106-cell.github.io/TargetTap2/privacy
 let isAdmin = false;
 let mode = "normal";
 try { const m = localStorage.getItem("tt_mode"); if (["easy", "normal", "hard"].includes(m)) mode = m; } catch (e) {}
-const comboPts = c => PTS + (c % 5 === 0 ? 10 : 0);
+const comboPts = c => PTS + (c % 5 === 0 ? 3 : 0);   // same rule as the server
 
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) {
@@ -1200,7 +1246,7 @@ async function api(action, body) {
     body: JSON.stringify(Object.assign({ action, initData: tg ? tg.initData : "" }, body))
   });
   const j = await r.json();
-  if (!r.ok) throw new Error(j.error || "request_failed");
+  if (!r.ok) { const err = new Error(j.error || "request_failed"); err.detail = j.message; throw err; }
   return j;
 }
 
@@ -1223,12 +1269,12 @@ async function init() {
   if (!tg || !tg.initData) return fail("Open Target Tap from Telegram to play.");
   try {
     const me = await api("auth");
-    isAdmin = !!me.is_admin;
+    isAdmin = !!me.is_admin; applyMe(me);
     $("bal").textContent = fmt(me.balance);
     const firstName = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name;
     $("welcomeLine").textContent = firstName ? "Welcome back, " + firstName + ". Ready to play?" : "Welcome back. Ready to play?";
     show("s-home"); loadDaily(); $("adminOpen").hidden = !isAdmin;
-  } catch (e) { fail(LIMITS[e.message] || "Couldn't sign you in. Reason: " + e.message); }
+  } catch (e) { fail(e.message === "maintenance" ? (e.detail || LIMITS.maintenance) : (LIMITS[e.message] || "Couldn't sign you in. Reason: " + e.message)); }
 }
 
 // ---- Daily bonus ----
@@ -1278,6 +1324,7 @@ function row(l, r, me) {
 let period = "all";
 async function loadRanks() {
   const box = $("rankList"); note(box, "Loading…");
+  if (period === "league") return loadLeague();
   try {
     const r = await api("leaderboard", { period });
     box.textContent = "";
@@ -1313,7 +1360,7 @@ function renderProfileAvatar(displayName) {
   avatar.appendChild(img);
 }
 const ACH = { first_round: "First round", rounds_10: "10 rounds", rounds_100: "100 rounds", score_200: "Score 200", combo_10: "Combo ×10", hits_1000: "1,000 hits", streak_7: "7-day streak" };
-const REASON = { round: "Round", daily: "Daily bonus", ad: "Ad reward", invite_friend: "Invite bonus", invite_inviter: "Invite bonus", redeem: "Reward redeemed", task: "Task reward" };
+const REASON = { round: "Round", daily: "Daily bonus", ad: "Ad reward", invite_friend: "Invite bonus", invite_inviter: "Invite bonus", redeem: "Reward redeemed", task: "Task reward", chest: "Lucky chest", admin_adjust: "Adjustment" };
 const alertMsg = m => { if (tg && tg.showAlert) tg.showAlert(m); else $("adInfo").textContent = m; };
 async function loadProfile() {
   const box = $("hist"); note(box, "Loading…");
@@ -1323,7 +1370,7 @@ async function loadProfile() {
     $("pName").textContent = r.display_name;
     $("pUser").textContent = r.username ? "@" + r.username : "";
     $("pBal").textContent = fmt(r.balance);
-    showStats(r);
+    showStats(r); drawProfileExtras(r);
     $("pSince").textContent = "Playing since " + new Date(r.created_at).toLocaleDateString(undefined, { month: "short", year: "numeric" });
     const have = new Set(r.achievements);
     $("achCount").textContent = have.size + " / " + Object.keys(ACH).length;
@@ -1468,7 +1515,14 @@ const LIMITS = {
   ad_daily_limit: "You've watched the maximum number of ads today.",
   not_enough_points: "You don't have enough points yet.",
   out_of_stock: "That reward is out of stock.",
-  item_unavailable: "That reward isn't available."
+  item_unavailable: "That reward isn't available.",
+  maintenance: "The game is under maintenance. Please check back soon.",
+  no_chest: "You don't have a chest to open.",
+  chest_daily_limit: "You've opened the maximum number of chests today.",
+  skin_locked: "That skin is still locked.",
+  no_player: "No player with that ID.",
+  bad_input: "That input isn't valid.",
+  forbidden: "Only the owner can do that."
 };
 
 // ---- Round ----
@@ -1500,7 +1554,7 @@ function updateArenaState(R, remMs) {
 function drawHud(healed = false) {
   $("score").textContent = fmt(Math.round(st.points * st.mult));
   const livesEl = $("lives");
-  livesEl.innerHTML = "♥".repeat(st.lives) + '<span class="dim">' + "♥".repeat(LIVES - st.lives) + "</span>";
+  livesEl.innerHTML = "♥".repeat(st.lives) + '<span class="dim">' + "♥".repeat(st.maxLives - st.lives) + "</span>";
   if (healed) {
     livesEl.classList.remove("heal"); void livesEl.offsetWidth; livesEl.classList.add("heal");
   }
@@ -1515,7 +1569,8 @@ function drawHud(healed = false) {
     combo.textContent = "";
     combo.classList.remove("on", "fever");
   }
-  updateArenaState(st, Math.max(0, ROUND_MS - (performance.now() - st.t0)));
+  updateArenaState(st, Math.max(0, st.end - (performance.now() - st.t0)));
+  drawPU();
 }
 
 function resetArena() {
@@ -1531,7 +1586,7 @@ $("play").onclick = $("again").onclick = async () => {
   unlock();
   try {
     const r = await api("start", { mode });
-    st = { id: r.round_id, sched: r.schedule, mult: r.mult || 1, next: 0, live: [], taps: [], hits: 0, points: 0, lives: LIVES, combo: 0, bestCombo: 0, misses: 0, t0: performance.now(), lastFrame: performance.now(), over: false, raf: 0 };
+    st = { id: r.round_id, sched: r.schedule, mult: r.mult || 1, next: 0, live: [], taps: [], hits: 0, points: 0, lives: r.lives || LIVES, maxLives: r.lives || LIVES, size: r.size || 66, end: r.round_ms || ROUND_MS, dblUntil: -1, shield: false, pus: [], inv: r.pu || { s: 0, d: 0, t: 0 }, used: {}, skin: r.skin || "classic", combo: 0, bestCombo: 0, misses: 0, t0: performance.now(), lastFrame: performance.now(), over: false, raf: 0 };
     sStart();
     $("gameModeLabel").textContent = mode.toUpperCase() + " MODE";
     resetArena(); drawHud(); show("s-game");
@@ -1552,10 +1607,10 @@ function tick(frameNow = performance.now()) {
   const dt = Math.min(0.05, Math.max(0, (frameNow - (R.lastFrame || frameNow)) / 1000));
   R.lastFrame = frameNow;
   const now = frameNow - R.t0;
-  if (now >= ROUND_MS) return end();
-  const rem = ROUND_MS - now;
+  if (now >= R.end) return end();
+  const rem = R.end - now;
   $("time").textContent = (rem / 1000).toFixed(1);
-  $("barfill").style.width = (rem / ROUND_MS * 100) + "%";
+  $("barfill").style.width = (rem / R.end * 100) + "%";
   updateArenaState(R, rem);
   while (R.next < R.sched.length && R.sched[R.next].t <= now) addTarget(R, R.sched[R.next++]);
   const a = $("arena").getBoundingClientRect();
@@ -1613,6 +1668,7 @@ function tick(frameNow = performance.now()) {
 
 function miss(R, playMissSound = true) {
   if (R.over || R !== st) return;
+  if (R.shield) { R.shield = false; drawPU(); buzz("notificationOccurred", "warning"); showToast("Shield absorbed a miss", "ok"); return; }
   buzz("notificationOccurred", "error");
   if (playMissSound) sMiss();
   R.misses++; R.combo = 0; R.lives--; drawHud();
@@ -1631,7 +1687,8 @@ function expire(R, it) {
 
 function addTarget(R, s) {
   const a = $("arena").getBoundingClientRect(), pad = 8;
-  const size = s.b === "g" ? 58 : s.b === "h" ? 62 : 66;
+  const baseSize = R.size || 66;
+  const size = s.b === "g" ? baseSize - 8 : s.b === "h" ? baseSize - 4 : baseSize;
   const spanX = Math.max(1, a.width - size - pad * 2);
   const spanY = Math.max(1, a.height - size - pad * 2);
   let x = pad + s.x * spanX;
@@ -1665,7 +1722,7 @@ function addTarget(R, s) {
   el.style.cssText = `width:${size}px;height:${size}px;animation-duration:${s.life}ms;transform:translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
   const inner = document.createElement("div");
   inner.className = "tg-inner";
-  inner.innerHTML = s.d ? DECOY : s.b === "g" ? GOLD : s.b === "h" ? HEART : BULL;
+  inner.innerHTML = s.d ? DECOY : s.b === "g" ? GOLD : s.b === "h" ? HEART : bullFor(R.skin);
   el.appendChild(inner);
 
   const patterns = mode === "easy" ? ["drift", "waver"] :
@@ -1680,7 +1737,8 @@ function addTarget(R, s) {
   el.addEventListener("pointerdown", e => {
     e.preventDefault();
     if (it.done || R.over || R !== st) return;
-    R.taps.push({ id: s.id, t: Math.round(performance.now() - R.t0) });
+    const tapMs = Math.round(performance.now() - R.t0);
+    R.taps.push({ id: s.id, t: tapMs });
     const hitRect = el.getBoundingClientRect();
     release(R, it);
     if (s.d) {
@@ -1689,8 +1747,8 @@ function addTarget(R, s) {
       return miss(R, false);
     }
     if (s.b === "h") {
-      const gained = R.lives < LIVES;
-      R.lives = Math.min(LIVES, R.lives + 1);
+      const gained = R.lives < R.maxLives;
+      R.lives = Math.min(R.maxLives, R.lives + 1);
       drawHud(gained);
       buzz("notificationOccurred", "success");
       sBonus();
@@ -1698,7 +1756,7 @@ function addTarget(R, s) {
       return;
     }
     R.hits++; R.combo++; R.bestCombo = Math.max(R.bestCombo, R.combo);
-    const pts = s.b === "g" ? 50 : comboPts(R.combo); R.points += pts; drawHud();
+    let pts = s.b === "g" ? 15 : comboPts(R.combo); if (tapMs <= R.dblUntil) pts *= 2; R.points += pts; drawHud();
     buzz("impactOccurred", s.b === "g" || R.combo % 5 === 0 ? "medium" : "light");
     if (s.b === "g") sBonus(); else sHit();
     const burstColor = s.b === "g" ? "#ffc66d" : R.combo >= 5 ? "#ffe082" : "#55e5f2";
@@ -1743,7 +1801,7 @@ async function end() {
   resetArena(); $("time").textContent = "0.0";
   show("s-load"); $("loadMsg").textContent = "Saving your points…";
   try {
-    const r = await api("finish", { round_id: R.id, taps: R.taps });
+    const r = await api("finish", { round_id: R.id, taps: R.taps, pus: R.pus });
     $("earned").textContent = "+" + fmt(r.earned);
     $("hitsTxt").textContent = r.hits + (r.hits === 1 ? " target hit" : " targets hit") + (r.earned < r.scored ? " · daily points limit reached" : "");
     $("resultStats").innerHTML = "";
@@ -1756,7 +1814,10 @@ async function end() {
     const notes = [];
     if (r.ref_bonus) notes.push("Invite bonus: +" + r.ref_bonus + " points");
     (r.unlocked || []).forEach(c => { if (ACH[c]) notes.push("Unlocked: " + ACH[c]); });
+    if (r.level_up) notes.unshift("Level up! You're now level " + r.level);
     $("resultNote").textContent = notes.join(" · ");
+    $("xpGain").textContent = "+" + fmt(r.xp_gained) + " XP · Level " + r.level;
+    drawXp(r.xp); chestCount = r.chest_count || 0; drawChestUI();
     $("bal2").textContent = fmt(r.balance); $("bal").textContent = fmt(r.balance);
     refreshAds();
     sEnd(); show("s-result");
@@ -1828,11 +1889,11 @@ async function loadShop() {
     });
   } catch (e) { note(box, "Couldn't load rewards. Reason: " + e.message); }
 }
-function loadRewards() { refreshAds(); loadShop(); loadTasks(); }
+function loadRewards() { refreshAds(); loadShop(); loadTasks(); loadChestCard(); }
 
 
 // ---- Difficulty modes ----
-const MODE_NOTE = { easy: "A calmer pace · fewer moving targets", normal: "A balanced mix of movement and decoys", hard: "Fast movement · feints · last-second dashes" };
+const MODE_NOTE = { easy: "A calmer pace · fewer moving targets · 70% points", normal: "A balanced mix of movement and decoys", hard: "Fast movement · feints · 2 lives · 160% points" };
 function drawMode() {
   document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === mode));
   $("modeNote").textContent = MODE_NOTE[mode];
@@ -1870,6 +1931,7 @@ async function loadAdmin() {
   note(red, "Loading…"); note(ev, "Loading…");
   try {
     const r = await api("admin_overview");
+    drawAdminExtras(r);
     stats.textContent = "";
     [["Players", r.players], ["New in 24h", r.new_today], ["Rounds in 24h", r.rounds_24h], ["Points issued 24h", r.points_24h], ["Ads watched 24h", r.ads_24h], ["Banned", r.banned]].forEach(([l, v]) => {
       const c = document.createElement("div"); c.className = "stat-card";
@@ -1905,6 +1967,141 @@ $("adminBack").onclick = () => show("s-profile");
   loadAdmin();
 });
 
+
+// ---- Update 4: XP, power-ups, skins, lucky chests, leagues, owner tools ----
+const SKINS = {
+  classic: { n: "Classic", lv: 1, a: "#e63946", b: "#ffffff" },
+  neon:    { n: "Neon",    lv: 3, a: "#18e0b5", b: "#0b2a3a" },
+  violet:  { n: "Violet",  lv: 6, a: "#a855f7", b: "#f1e4ff" },
+  mono:    { n: "Mono",    lv: 10, a: "#1b1f2a", b: "#f3f5f8" }
+};
+function bullFor(k) {
+  const s = SKINS[k] || SKINS.classic;
+  return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="' + s.a + '"/><circle cx="50" cy="50" r="37" fill="' + s.b + '"/><circle cx="50" cy="50" r="26" fill="' + s.a + '"/><circle cx="50" cy="50" r="15" fill="' + s.b + '"/><circle cx="50" cy="50" r="7" fill="' + s.a + '"/></svg>';
+}
+let mySkin = "classic", chestCount = 0;
+const cumXp = l => 60 * l * (l - 1);
+const levelOf = xp => Math.min(50, Math.floor((1 + Math.sqrt(1 + xp / 15)) / 2));
+function drawXp(xp) {
+  const level = levelOf(xp), cur = xp - cumXp(level), need = cumXp(level + 1) - cumXp(level);
+  $("xpBox").hidden = false;
+  $("lvl").textContent = "Level " + level;
+  $("xpTxt").textContent = level >= 50 ? "MAX" : fmt(cur) + " / " + fmt(need) + " XP";
+  $("xpFill").style.width = (level >= 50 ? 100 : Math.max(0, Math.min(100, cur / need * 100))) + "%";
+}
+function applyMe(me) { mySkin = me.skin || "classic"; chestCount = me.chests || 0; if (me.xp !== undefined) drawXp(me.xp); }
+
+// power-ups used during a round (one of each per round)
+function drawPU() {
+  const R = st;
+  if (!R || !R.inv) return;
+  const now = performance.now() - R.t0;
+  document.querySelectorAll("#puBar .pu").forEach(b => {
+    const k = b.dataset.k, left = (R.inv[k] || 0) - (R.used[k] ? 1 : 0);
+    b.querySelector("b").textContent = left;
+    b.disabled = left <= 0 || R.over || !!R.used[k];
+    b.classList.toggle("active", (k === "s" && R.shield) || (k === "d" && now <= R.dblUntil));
+  });
+}
+document.querySelectorAll("#puBar .pu").forEach(b => b.onclick = () => {
+  const R = st, k = b.dataset.k;
+  if (!R || R.over || R.used[k] || !(R.inv[k] > 0)) return;
+  const tms = Math.round(performance.now() - R.t0);
+  R.used[k] = true; R.pus.push({ k, t: tms });
+  if (k === "s") R.shield = true;
+  if (k === "d") R.dblUntil = tms + 5000;
+  if (k === "t") R.end += 3000;
+  buzz("impactOccurred", "medium"); sBonus(); drawPU();
+  showToast(k === "s" ? "Shield ready" : k === "d" ? "Double points for 5 seconds" : "+3 seconds", "ok");
+});
+
+// lucky chests
+const PRIZE = { points: p => "+" + fmt(p) + " points", xp: p => "+" + fmt(p) + " XP", shield: () => "+1 Shield", double: () => "+1 ×2 Points", time: () => "+1 Time boost" };
+function drawChestUI() {
+  const b = $("chestBtn");
+  b.hidden = chestCount <= 0;
+  b.textContent = "Open lucky chest" + (chestCount > 1 ? " (" + chestCount + ")" : "");
+  $("chestInfo").textContent = chestCount > 0 ? chestCount + (chestCount === 1 ? " chest is waiting" : " chests are waiting") : "Earn one by playing rounds";
+  $("chestRewards").disabled = chestCount <= 0;
+}
+async function openChest() {
+  try {
+    const r = await api("chest_open");
+    $("bal").textContent = fmt(r.balance); $("bal2").textContent = fmt(r.balance);
+    drawXp(r.xp); chestCount = r.left; drawChestUI();
+    $("chestPrize").textContent = (PRIZE[r.kind] || (() => "A surprise"))(r.amount);
+    $("chestModal").hidden = false;
+    buzz("notificationOccurred", "success"); sBonus();
+  } catch (e) { showToast(LIMITS[e.message] || "Couldn't open the chest.", "warn"); }
+}
+$("chestBtn").onclick = $("chestRewards").onclick = openChest;
+$("chestOk").onclick = () => { $("chestModal").hidden = true; };
+async function loadChestCard() { try { const r = await api("chest_status"); chestCount = r.count; } catch (e) {} drawChestUI(); }
+
+// weekly league
+async function loadLeague() {
+  const box = $("rankList");
+  try {
+    const r = await api("league");
+    box.textContent = "";
+    const ms = Math.max(0, r.resets_at - Date.now()), d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000);
+    const head = document.createElement("div"); head.className = "league-head";
+    const b = document.createElement("b"); b.textContent = r.tier_name + " League";
+    head.append(b, document.createTextNode(" · resets in " + d + "d " + h + "h · top " + r.promote + " move up" + (r.demote ? ", bottom " + r.demote + " move down" : "")));
+    box.appendChild(head);
+    r.rows.forEach(p => {
+      const item = row(p.name, fmt(p.points) + " pts", p.me); item.classList.add("rank-entry");
+      if (p.rank <= r.promote && p.points > 0) item.classList.add("up");
+      else if (r.demote && p.rank > r.size - r.demote) item.classList.add("down");
+      const place = document.createElement("span"); place.className = "rank-number"; place.textContent = String(p.rank);
+      item.firstChild.prepend(place); box.appendChild(item);
+    });
+  } catch (e) { note(box, "Couldn't load the league. Reason: " + e.message); }
+}
+
+// profile: skins and power-up stock
+function drawProfileExtras(r) {
+  drawXp(r.xp); mySkin = r.skin;
+  $("puInv").textContent = "Power-ups: Shield " + r.pu_shield + " · ×2 points " + r.pu_double + " · +3 sec " + r.pu_time;
+  $("skinInfo").textContent = "LEVEL " + r.level;
+  const box = $("skins"); box.textContent = "";
+  Object.entries(SKINS).forEach(([k, s]) => {
+    const b = document.createElement("button"); b.className = "skin" + (mySkin === k ? " on" : "");
+    b.innerHTML = bullFor(k);
+    const t = document.createElement("span"); t.textContent = r.level >= s.lv ? s.n : s.n + " · Lv " + s.lv;
+    b.appendChild(t); b.disabled = r.level < s.lv;
+    b.onclick = async () => {
+      try { await api("set_skin", { skin: k }); drawProfileExtras(Object.assign({}, r, { skin: k })); showToast(s.n + " skin equipped", "ok"); }
+      catch (e) { showToast(LIMITS[e.message] || "Couldn't equip that skin.", "warn"); }
+    };
+    box.appendChild(b);
+  });
+}
+
+// owner tools: maintenance and points
+function drawAdminExtras(r) {
+  $("mtState").textContent = r.maintenance ? "Maintenance is ON. Only you can play." : "The game is open to everyone.";
+  $("mtBtn").textContent = r.maintenance ? "Turn OFF" : "Turn ON";
+  $("mtBtn").dataset.on = r.maintenance ? "1" : "";
+  if (r.maintenance_message && !$("mtMsg").value) $("mtMsg").value = r.maintenance_message;
+}
+$("mtBtn").onclick = async () => {
+  const turnOn = !$("mtBtn").dataset.on;
+  try {
+    await api("admin_maintenance", { on: turnOn, message: $("mtMsg").value.trim() });
+    alertMsg(turnOn ? "Maintenance is ON. Other players are paused." : "Maintenance is OFF. The game is open.");
+  } catch (e) { alertMsg("Couldn't change it. Reason: " + e.message); }
+  loadAdmin();
+};
+$("adjBtn").onclick = async () => {
+  const id = $("adjId").value.trim(), amt = $("adjAmt").value.trim();
+  if (!/^\d+$/.test(id) || !/^-?\d+$/.test(amt)) return alertMsg("Enter a Telegram ID and an amount. Use a minus sign to remove points.");
+  try {
+    const r = await api("admin_adjust", { tg_id: Number(id), amount: Number(amt) });
+    alertMsg("Done. Applied " + r.applied + " points. New balance: " + r.balance);
+  } catch (e) { alertMsg(LIMITS[e.message] || "Couldn't do that. Reason: " + e.message); }
+  loadAdmin();
+};
 
 
 
