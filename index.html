@@ -1045,6 +1045,12 @@ body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
 .budget{font-size:11px;color:var(--mu);text-align:center;margin:0 0 8px}
 #skinModal{position:fixed;inset:0;background:rgba(5,9,16,.86);display:flex;align-items:center;justify-content:center;z-index:60}
 #skinModal[hidden]{display:none}
+.spark{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--sc,#55e5f2);pointer-events:none;z-index:3;animation:spark .5s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+#arena::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 calc(54px * var(--heat,0)) rgba(255,198,109,calc(.55 * var(--heat,0)));transition:box-shadow .25s}
+#arena.shake{animation:shake .22s ease-out}
+@keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-1px)}100%{transform:translate(0,0)}}
+@media (prefers-reduced-motion:reduce){.spark{display:none}#arena.shake{animation:none}}
 </style>
 </head>
 <body>
@@ -1465,9 +1471,10 @@ const sStart = () => {
   noteTone(392, 440, 0, .085, .032);
   noteTone(523, 590, .075, .10, .028);
 };
-const sHit = () => {
-  noteTone(640, 790, 0, .075, .042, "sine");
-  noteTone(880, 1040, .035, .085, .026, "sine");
+const sHit = (combo = 0) => {
+  const up = Math.pow(2, Math.min(combo, 14) / 24);   // each hit in a row sounds a little higher
+  noteTone(640 * up, 790 * up, 0, .075, .042 + Math.min(combo, 10) * .002, "sine");
+  noteTone(880 * up, 1040 * up, .035, .085, .026, "sine");
 };
 // Blue decoy: a lower, descending two-part tone, deliberately unlike the bright hit sound.
 const sDecoy = () => {
@@ -1488,6 +1495,15 @@ const sBonus = () => {
   noteTone(740, 784, .09, .12, .034);
   noteTone(988, 1046, .19, .18, .036);
 };
+function burst(x, y, s, color, count) {
+  const ar = $("arena");
+  for (let i = 0; i < count; i++) {
+    const a = Math.PI * 2 * i / count + Math.random() * .5, d = s * (.6 + Math.random() * .7);
+    const p = document.createElement("div"); p.className = "spark";
+    p.style.cssText = `left:${x + s / 2}px;top:${y + s / 2}px;--sc:${color};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px`;
+    ar.appendChild(p); setTimeout(() => p.remove(), 520);
+  }
+}
 function fx(x, y, s, pts, color = "#55e5f2", isWarn = false) {
   const r = document.createElement("div"); r.className = "fx";
   r.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px;--fx-c:${color}`;
@@ -1588,6 +1604,7 @@ function drawHud(healed = false) {
     combo.classList.remove("on", "fever");
   }
   updateArenaState(st, Math.max(0, st.end - (performance.now() - st.t0)));
+  $("arena").style.setProperty("--heat", Math.min(1, st.combo / 15));
   drawPU();
 }
 
@@ -1780,10 +1797,11 @@ function addTarget(R, s) {
     if (R.armed.d && !R.used.d && R.combo + 1 >= 8) usePU(R, "d", tapMs);
     R.hits++; R.combo++; R.bestCombo = Math.max(R.bestCombo, R.combo);
     let pts = s.b === "g" ? 15 : comboPts(R.combo); if (tapMs <= R.dblUntil) pts *= 2; R.points += pts; drawHud();
-    buzz("impactOccurred", s.b === "g" || R.combo % 5 === 0 ? "medium" : "light");
-    if (s.b === "g") sBonus(); else sHit();
+    buzz("impactOccurred", R.combo >= 10 ? "heavy" : s.b === "g" || R.combo % 5 === 0 ? "medium" : "light");
+    if (s.b === "g") sBonus(); else sHit(R.combo);
     const burstColor = s.b === "g" ? "#ffc66d" : R.combo >= 5 ? "#ffe082" : "#55e5f2";
     fx(it.x, it.y, it.size, Math.round(pts * R.mult), burstColor);
+    if (!reduced) burst(it.x, it.y, it.size, burstColor, 6 + Math.min(R.combo, 10));
     // Precision is cosmetic feedback only; scoring remains entirely server-verified.
     const rect = hitRect;
     const dx = (e.clientX - (rect.left + rect.width / 2)) / (Math.max(1, rect.width / 2));
@@ -1800,6 +1818,8 @@ function addTarget(R, s) {
     }
     const isMilestone = R.combo === 3 || R.combo === 8 || (R.combo >= 5 && R.combo % 5 === 0);
     if (isMilestone) {
+      buzz("notificationOccurred", "success");
+      if (!reduced) { const ar = $("arena"); ar.classList.remove("shake"); void ar.offsetWidth; ar.classList.add("shake"); setTimeout(() => ar.classList.remove("shake"), 260); }
       const tag = document.createElement("div"); tag.className = "combo-pop";
       tag.textContent = "×" + R.combo + (R.combo >= 10 ? " STREAK" : " COMBO");
       tag.style.cssText = `left:${Math.max(8, it.x)}px;top:${Math.max(6, it.y - 10)}px`; $("arena").appendChild(tag);
@@ -1891,7 +1911,8 @@ function redeem(it) {
     try {
       const r = await api("shop_redeem", { item_id: it.id });
       $("bal").textContent = fmt(r.balance); buzz("notificationOccurred", "success"); sBonus();
-      alertMsg(r.title + " redeemed. Your request is pending.");
+      alertMsg(r.title + " redeemed.");
+      try { applyMe(await api("auth")); } catch (e) {}
     } catch (e) { alertMsg(LIMITS[e.message] || "Couldn't redeem that. Try again."); }
     loadShop();
   };
