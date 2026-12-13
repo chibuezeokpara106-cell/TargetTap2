@@ -139,6 +139,8 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 /* ---------- game ---------- */
 #v-game{padding:6px 12px 12px;gap:0}
 .hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;min-height:46px}
+.hudl small{display:block;margin-top:3px;min-height:13px;font-size:11px;font-weight:700;letter-spacing:.8px;color:var(--mu)}
+.hudl small.beat{color:var(--yellow);animation:pulse .6s ease-in-out infinite}
 .lives{display:flex;gap:3px}
 .lives .i{width:23px;height:23px;color:var(--red);filter:drop-shadow(0 0 5px rgba(255,75,92,.6))}
 .lives .i.lost{opacity:.2;filter:none}
@@ -404,7 +406,7 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 <!-- GAME -->
 <section class="view" id="v-game">
   <div class="hud">
-    <div class="lives" id="lives"></div>
+    <div class="hudl"><div class="lives" id="lives"></div><small id="bestTxt"></small></div>
     <div class="scorebox"><b id="score">0</b><span id="comboTxt"></span></div>
     <div class="timer" id="time">30.0</div>
   </div>
@@ -428,6 +430,7 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
     <button class="btn btn-gold" id="chestBtn" hidden><svg class="i"><use href="#i-chest"/></svg><span id="chestBtnTxt">Open lucky chest</span></button>
     <button class="btn btn-violet" id="adResult" hidden></button>
     <button class="btn btn-play" id="again">PLAY AGAIN</button>
+    <button class="btn btn-soft" id="shareBtn"><svg class="i s"><use href="#i-share"/></svg>Share my score</button>
     <button class="btn btn-link" id="homeBtn">Back to home</button>
   </div>
 </section>
@@ -478,6 +481,7 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
   </div>
   <div class="h2">Recent activity</div>
   <div class="list" id="hist"></div>
+  <div class="row2"><button class="btn btn-soft" id="sndBtn2"></button><button class="btn btn-soft" id="hapBtn"></button></div>
   <div class="row2"><button class="btn btn-soft" id="howBtn"><svg class="i s"><use href="#i-help"/></svg>How to play</button><button class="btn btn-soft" id="adminOpen" hidden>Admin panel</button></div>
   <button class="btn btn-link" id="privacyLink">Privacy policy and terms</button>
 </section>
@@ -593,7 +597,9 @@ const mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduc
 const lowEnd = /Telegram-Android\/.*;\s*LOW\)/.test(navigator.userAgent || "");
 const reduced = () => mq.matches || lowEnd;
 document.body.classList.toggle("reduced", reduced());
-const buzz = (t, k) => { try { tg.HapticFeedback[t](k); } catch (e) {} };
+let hapticsOn = true;
+try { hapticsOn = localStorage.getItem("tt_haptics") !== "off"; } catch (e) {}
+const buzz = (t, k) => { if (!hapticsOn) return; try { tg.HapticFeedback[t](k); } catch (e) {} };
 
 let toastT = 0;
 function toast(msg, kind) {
@@ -693,7 +699,7 @@ const LOGO = '<svg class="bull" viewBox="0 0 100 100"><circle cx="50" cy="50" r=
 
 // ===================== State =====================
 let st = null;                                  // the round being played
-let me = { balance: 0, xp: 0, level: 1, skin: "classic", chests: 0, isAdmin: false };
+let me = { balance: 0, xp: 0, level: 1, skin: "classic", chests: 0, isAdmin: false, best: 0, lastScore: 0 };
 let inv = { s: 0, d: 0, t: 0 };
 let mode = "normal";
 let loadout = { s: false, d: false, t: false };
@@ -738,11 +744,21 @@ function drawXp(xp) {
 }
 function drawStreak(n) { $("streakN").textContent = n; $("streak").classList.toggle("on", n > 0); }
 function drawChest() { $("chestTop").hidden = me.chests <= 0; $("chestBadge").textContent = me.chests; }
-function drawSound() { $("snd").innerHTML = ico(soundOn ? "sound-on" : "sound-off", "s"); }
-$("snd").onclick = () => {
+function drawSound() {
+  $("snd").innerHTML = ico(soundOn ? "sound-on" : "sound-off", "s");
+  $("sndBtn2").textContent = "Sound: " + (soundOn ? "On" : "Off");
+  $("hapBtn").textContent = "Vibration: " + (hapticsOn ? "On" : "Off");
+}
+function toggleSound() {
   soundOn = !soundOn;
   try { localStorage.setItem("tt_sound", soundOn ? "on" : "off"); } catch (e) {}
   drawSound(); if (soundOn) { unlockAudio(); sTap(); }
+}
+$("snd").onclick = toggleSound; $("sndBtn2").onclick = toggleSound;
+$("hapBtn").onclick = () => {
+  hapticsOn = !hapticsOn;
+  try { localStorage.setItem("tt_haptics", hapticsOn ? "on" : "off"); } catch (e) {}
+  drawSound(); if (hapticsOn) buzz("impactOccurred", "medium");
 };
 function drawMode() {
   document.querySelectorAll("#modes .mode").forEach(b => {
@@ -805,6 +821,11 @@ async function loadBudget() {
 }
 $("play").onclick = () => { sTap(); startRound(); };
 $("homeBtn").onclick = () => { sTap(); go("home"); };
+$("shareBtn").onclick = () => {
+  const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; if (!u) return;
+  const link = INVITE_BASE + "?startapp=ref_" + u.id, text = "I scored " + fmt(me.lastScore) + " in Target Tap! Can you beat me?";
+  try { tg.openTelegramLink("https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(text)); } catch (e) { alertMsg(text + " " + link); }
+};
 $("again").onclick = () => { sTap(); startRound(); };
 
 // ===================== Skins =====================
@@ -840,13 +861,22 @@ function drawPU() {
 }
 function drawHud(bump) {
   const R = st; if (!R) return;
-  const sc = $("score"); sc.textContent = fmt(Math.round(R.points * R.mult));
+  const shown = Math.round(R.points * R.mult);
+  const sc = $("score"); sc.textContent = fmt(shown);
+  if (me.best > 0 && !R.beat && shown > me.best) beatFx(R);
   if (bump && !reduced()) { sc.classList.remove("bump"); void sc.offsetWidth; sc.classList.add("bump"); }
   let h = ""; for (let i = 0; i < R.maxLives; i++) h += ico("heart", i < R.lives ? "" : "lost");
   $("lives").innerHTML = h;
   $("comboTxt").textContent = R.combo >= 2 ? "COMBO ×" + R.combo : "";
   $("arena").style.setProperty("--heat", Math.min(1, R.combo / 15));
   drawPU();
+}
+function beatFx(R) {                                          // you just passed your personal best
+  R.beat = true;
+  $("bestTxt").textContent = "NEW BEST!"; $("bestTxt").className = "beat";
+  const a = $("arena").getBoundingClientRect(), cx = a.width / 2, cy = a.height * .34;
+  fxText(cx, cy, "NEW BEST!", "#ffd84a"); fxSparks(cx, cy, "#ffd84a", 18); fxFlash("#ffd84a");
+  sCombo(8); buzz("notificationOccurred", "success");
 }
 function usePU(R, k, tms) {
   if (R.used[k] || !(R.inv[k] > 0)) return;
@@ -867,7 +897,8 @@ async function startRound() {
       hits: 0, points: 0, misses: 0, combo: 0, bestCombo: 0, lives: r.lives || 3, maxLives: r.lives || 3,
       size: SIZE_BY_MODE[mode] || 68, end: r.round_ms || ROUND_MS, dblUntil: -1, shield: false, lastTap: -1000,
       skin: r.skin || me.skin || "classic", armed: { s: !!loadout.s && pu.s > 0, d: !!loadout.d && pu.d > 0, t: !!loadout.t && pu.t > 0 },
-      over: false, raf: 0, t0: 0, mv: MOVE[mode], aw: 0, ah: 0, lastMove: 0, lastTickSec: 99 };
+      over: false, beat: false, raf: 0, t0: 0, mv: MOVE[mode], aw: 0, ah: 0, lastMove: 0, lastTickSec: 99 };
+    $("bestTxt").textContent = me.best > 0 ? "BEST " + fmt(me.best) : ""; $("bestTxt").className = "";
     $("arena").textContent = ""; $("barfill").style.transform = "scaleX(1)"; $("time").textContent = (st.end / 1000).toFixed(1);
     show("game");
     st.t0 = performance.now();
@@ -1029,7 +1060,7 @@ async function end() {
   catch (e) { fail("Couldn't save this round", LIMITS[e.message] || "Reason: " + e.message, init); }
 }
 function showResult(r) {
-  setBalance(r.balance);
+  setBalance(r.balance); me.best = Math.max(me.best, r.best_score || 0); me.lastScore = r.scored || 0;
   const isBest = r.scored > 0 && r.scored >= r.best_score;
   const title = $("resTitle");
   title.textContent = r.level_up ? "LEVEL UP!  LEVEL " + r.level : isBest ? "NEW PERSONAL BEST!" : "ROUND COMPLETE";
@@ -1287,6 +1318,7 @@ async function init() {
   if (!tg || !tg.initData) return fail("Open from Telegram", "Open Target Tap from Telegram to play.", init);
   try {
     const m = await api("auth"); applyMe(m); go("home");
+    api("profile").then(p => { me.best = p.best_score || 0; }).catch(() => {});
     try { if (!localStorage.getItem("tt_how")) $("howModal").hidden = false; } catch (e) {}
   } catch (e) {
     if (e.message === "maintenance") fail("Back soon", e.detail || LIMITS.maintenance, init);
