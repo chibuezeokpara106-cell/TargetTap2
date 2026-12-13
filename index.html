@@ -1051,6 +1051,216 @@ body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
 #arena.shake{animation:shake .22s ease-out}
 @keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-1px)}100%{transform:translate(0,0)}}
 @media (prefers-reduced-motion:reduce){.spark{display:none}#arena.shake{animation:none}}
+
+
+/* TARGET TAP — Arcade UI system v7
+   A restrained competitive-arcade language: clear action hierarchy, compact game HUDs,
+   tactile controls, and consistent player progression surfaces. */
+:root{
+ --bg:#070d17;--bg2:#0b1523;--panel:#101d2d;--panel2:#14263a;
+ --line:rgba(156,190,216,.15);--line-strong:rgba(156,190,216,.24);
+ --cyan:#59dce7;--cyan2:#22b9cb;--cyan-soft:rgba(89,220,231,.12);
+ --gold:#f3bf67;--red:#ff6578;--tx:#f2f6fb;--mu:#91a3b7;
+ --r:17px;--shadow:0 12px 28px rgba(0,0,0,.25)
+}
+html,body{background:#070d17}
+body{background:radial-gradient(ellipse at 50% -20%,rgba(35,105,128,.18),transparent 52%),#070d17}
+.screen{padding-left:18px;padding-right:18px}
+.screen.tabs{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
+/* Shared arcade typography and surfaces */
+.eyebrow,.section-title span,.balance-label,.game-kicker{letter-spacing:1.35px}
+.section-title{margin:7px 0 11px}
+.section-title strong{font-size:14px;font-weight:800;letter-spacing:-.25px}
+.btn{min-height:54px;border-radius:13px;font-size:14px;font-weight:900;letter-spacing:.45px;text-transform:uppercase;box-shadow:0 6px 18px rgba(32,185,208,.17),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn:active,.mini:active,.icon:active{transform:translateY(1px) scale(.975)}
+.mini{border-radius:10px;min-height:38px;padding:10px 14px;font-size:11px;text-transform:uppercase;letter-spacing:.35px}
+.icon{border-radius:11px;background:#101d2b;border-color:var(--line)}
+/* Home: a game launch screen, not a dashboard */
+#s-home{
+ overflow-y:auto!important;justify-content:flex-start!important;
+ padding:calc(env(safe-area-inset-top,0px) + 13px) 18px calc(env(safe-area-inset-bottom,0px) + 108px)!important;
+ background:radial-gradient(ellipse at 50% 28%,rgba(27,135,157,.13),transparent 47%),linear-gradient(180deg,#0a1725 0%,#070d17 78%)!important
+}
+#s-home .topbar{width:100%;max-width:460px;min-height:42px;margin:0 auto 14px!important;flex:0 0 auto}
+#s-home .brand-mark{width:35px;height:35px;border-radius:10px;background:#102c3b;border:1px solid rgba(89,220,231,.3);box-shadow:none}
+#s-home .brand-name{font-size:14px;letter-spacing:1.25px}
+#s-home .brand-tag{font-size:8px;letter-spacing:1.8px}
+#s-home .streak{padding:7px 10px;border-radius:10px;background:rgba(243,191,103,.08);border-color:rgba(243,191,103,.2);color:#f3c875}
+#s-home .icon{width:36px;height:36px;padding:8px}
+#s-home .home-wrap{width:100%;max-width:460px;min-height:0;flex:0 0 auto;margin:0 auto;gap:0}
+#s-home .welcome-line{margin:0 0 13px!important;color:#a2b4c5;font-size:12px;line-height:1.45;font-weight:600}
+#s-home .play-card{
+ order:0;position:relative;isolation:isolate;min-height:260px;flex:0 0 auto;
+ margin:0 0 16px!important;padding:19px 18px 18px!important;overflow:hidden;
+ border:1px solid rgba(89,220,231,.24);border-radius:20px;
+ background:linear-gradient(145deg,#123247 0%,#0d2234 53%,#0a1728 100%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 13px 28px rgba(0,0,0,.22)
+}
+#s-home .play-card:before{
+ content:"";position:absolute;z-index:-1;right:20px;top:65px;width:136px;height:136px;border-radius:50%;
+ border:1px solid rgba(89,220,231,.34);box-shadow:0 0 0 10px rgba(89,220,231,.045),0 0 0 23px rgba(89,220,231,.03),0 0 0 39px rgba(89,220,231,.018)
+}
+#s-home .play-card:after{content:"";position:absolute;z-index:-1;right:86px;top:65px;width:1px;height:136px;background:rgba(89,220,231,.15);box-shadow:68px 68px 0 rgba(89,220,231,.12);pointer-events:none}
+#s-home .play-card-top{position:relative;z-index:2;margin:0 0 55px!important;display:flex;align-items:center}
+#s-home .play-card-top .eyebrow{color:#77dce5;font-size:9px;letter-spacing:2px}
+#s-home .mode-tag{padding:6px 8px;border-radius:7px;background:rgba(4,13,23,.4);border-color:rgba(89,220,231,.2);color:#b4d9df;font-size:9px;letter-spacing:.7px}
+#s-home .play-card h2{position:relative;z-index:2;max-width:250px;margin:0 0 9px!important;font-size:clamp(32px,8.5vw,39px)!important;line-height:1.02;letter-spacing:-1.8px;font-weight:900}
+#s-home .play-card p{position:relative;z-index:2;max-width:230px;margin:0;color:#a9bdcb;font-size:12px;line-height:1.55}
+#s-home .play-icon{z-index:1;right:46px!important;top:93px!important;bottom:auto!important;width:82px!important;height:82px!important;border-radius:50%;background:rgba(8,35,48,.68);border:1px solid rgba(105,230,238,.48);color:#9cecf0;box-shadow:0 0 0 7px rgba(89,220,231,.055),0 0 26px rgba(89,220,231,.12);pointer-events:none}
+#s-home .play-icon svg{width:38px;height:38px}
+#s-home .target-legend{display:none!important}
+#s-home .hero{order:1;margin:0 0 14px!important;flex:0 0 auto}
+#s-home .balance-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 2px 11px!important;border:0;border-bottom:1px solid rgba(156,190,216,.13)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible}
+#s-home .balance-card:before,#s-home .balance-card:after{display:none!important}
+#s-home .balance-head{display:block;min-width:0}
+#s-home .balance-label{font-size:9px;letter-spacing:1.25px;color:#8299ad}
+#s-home .balance-chip{display:none!important}
+#s-home .bal{display:flex;align-items:baseline;gap:6px;margin:0!important;text-align:right}
+#s-home .bal b{font-size:25px!important;letter-spacing:-.9px;color:#eaf7fb}
+#s-home .bal span{display:inline!important;margin:0!important;font-size:9px;color:#8299ad}
+#s-home .xpbox{display:none!important}
+#s-home .home-cta{order:2;position:relative;z-index:3;display:flex;flex-direction:column;flex:0 0 auto;margin:0!important;padding:0 0 15px!important;gap:0;isolation:isolate}
+#s-home .home-cta .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%;max-width:none;margin:0 0 8px!important;padding:0;border:0;background:none}
+#s-home .home-cta .seg:before{content:"SELECT DIFFICULTY";grid-column:1/-1;margin:0 0 2px;color:#8299ad;font-size:9px;font-weight:850;letter-spacing:1.45px;text-align:left}
+#s-home .home-cta .seg button{min-height:42px;padding:9px 5px;border:1px solid rgba(156,190,216,.16);border-radius:10px;background:#101c2a;color:#9bacc0;font-size:12px;font-weight:800}
+#s-home .home-cta .seg button.on{border-color:rgba(89,220,231,.45);background:linear-gradient(180deg,rgba(89,220,231,.16),rgba(89,220,231,.08));color:#a7f1f2;box-shadow:inset 0 0 0 1px rgba(89,220,231,.08)}
+#s-home .mode-note{min-height:14px;margin:0 0 8px!important;color:#8299ad;font-size:10px;text-align:left}
+#s-home #daily{position:relative;z-index:4;display:flex!important;align-items:center;justify-content:center;width:100%;min-height:42px;margin:0 0 9px!important;padding:10px 12px;border:1px solid rgba(243,191,103,.27);border-radius:10px;background:rgba(243,191,103,.09);color:#f4ce8a;font-size:11px;font-weight:850;letter-spacing:.35px;touch-action:manipulation;pointer-events:auto}
+#s-home #daily[hidden]{display:none!important}
+#s-home #daily:before{content:"♨";font-size:14px;margin-right:7px}
+#s-home #daily:disabled{opacity:.62;background:rgba(243,191,103,.045);color:#bca77e}
+#s-home .loadout{display:flex;gap:7px;width:100%;margin:0 0 7px!important}
+#s-home .lo{min-height:45px;padding:7px 4px;border-radius:9px;background:rgba(255,255,255,.035);border-color:rgba(156,190,216,.14);font-size:10px}
+#s-home .lo b{font-size:13px}
+#s-home .lo.on{border-color:rgba(89,220,231,.42);background:rgba(89,220,231,.1);color:#9deaf0}
+#s-home .budget{margin:0 0 8px;font-size:9px;color:#71869a}
+#s-home #play{
+ position:relative!important;z-index:5!important;display:flex!important;visibility:visible!important;opacity:1!important;
+ pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important;
+ width:100%;max-width:none;min-height:60px!important;margin:0!important;padding:16px 18px!important;
+ border:0;border-radius:12px;background:linear-gradient(105deg,#72e4e8,#43c5d3)!important;color:#061820!important;
+ box-shadow:0 7px 20px rgba(44,190,204,.22),inset 0 1px 0 rgba(255,255,255,.42)!important;
+ font-size:14px!important;font-weight:950!important;letter-spacing:.8px!important;text-transform:uppercase
+}
+#s-home #play svg{flex:0 0 auto}
+#s-home #play:active{transform:scale(.985);filter:brightness(.95)}
+#s-home .home-foot{margin:10px 0 0!important;color:#75899e;font-size:10px;letter-spacing:.2px}
+#s-home .home-foot i{background:#425a70}
+/* Gameplay: readable arcade HUD, uncluttered playfield, clear status */
+#s-game{padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);background:radial-gradient(ellipse at 50% 48%,rgba(21,83,105,.12),transparent 65%),#070e19}
+#s-game .game-kicker{max-width:520px;margin:0 0 9px;color:#86a0b5;font-size:9px}
+#s-game .hud{max-width:520px;margin:2px 0 7px;padding:10px 12px;border:1px solid rgba(156,190,216,.13);border-radius:13px;background:rgba(14,27,43,.8)}
+#s-game .hud .lives{font-size:18px;letter-spacing:3px}
+#s-game .hud .score{font-size:36px;font-weight:950;letter-spacing:-1.5px}
+#s-game .time{font-size:18px;font-weight:850;color:#a7eaf0;font-variant-numeric:tabular-nums}
+#s-game .bar{height:5px;margin:3px 0 12px;border-radius:5px;background:rgba(255,255,255,.08)}
+#s-game .bar i{border-radius:5px}
+#s-game .pu-status{min-height:18px;margin-bottom:6px;font-size:10px}
+#arena{border:1px solid rgba(104,177,200,.23)!important;border-radius:18px!important;background-color:#0a1726!important;box-shadow:inset 0 0 60px rgba(0,0,0,.28),0 12px 30px rgba(0,0,0,.18)!important}
+/* Results: celebrate the run and make replay obvious */
+#s-result{gap:10px;padding:calc(env(safe-area-inset-top,0px) + 18px) 20px calc(env(safe-area-inset-bottom,0px) + 110px);background:radial-gradient(ellipse at 50% 15%,rgba(28,139,153,.14),transparent 48%),#080f1a}
+#s-result .result-mark{width:60px;height:60px;border-radius:18px;background:rgba(89,220,231,.1);border-color:rgba(89,220,231,.25)}
+#s-result .eyebrow{color:#82dfe6}
+#s-result .big{font-size:clamp(54px,15vw,68px);font-weight:950;letter-spacing:-2.5px;text-shadow:0 0 24px rgba(89,220,231,.14)}
+#s-result .muted{font-size:12px}
+#s-result .result-stats{gap:8px;max-width:380px;margin:6px 0}
+#s-result .result-stat{min-height:70px;padding:12px 5px;border-radius:12px;background:#111f30;border-color:rgba(156,190,216,.13)}
+#s-result .result-stat b{font-size:21px;font-weight:900}
+#s-result .result-stat span{font-size:8px;letter-spacing:.7px}
+#s-result .bal{max-width:380px;border-radius:12px;background:#111f30;border-color:rgba(89,220,231,.17)}
+#s-result #again{max-width:380px;min-height:58px}
+/* Ranks and Rewards: game menu surfaces, not generic admin cards */
+#s-ranks,#s-rewards,#s-profile,#s-admin{background:linear-gradient(180deg,#0a1725 0%,#080f1a 72%)}
+.page-head{margin:5px 0 17px!important;padding:0 0 14px;border-bottom:1px solid rgba(156,190,216,.13)}
+.page-head .eyebrow{color:#78dce5;font-size:9px;letter-spacing:1.9px}
+.page-head h2{font-size:27px;font-weight:900;letter-spacing:-.9px}
+.page-head p{font-size:11px;color:#8fa3b8}
+#s-ranks .seg,#s-rewards .seg{border-radius:11px;background:rgba(255,255,255,.025)}
+#s-ranks .seg button.on,#s-rewards .seg button.on{background:rgba(89,220,231,.13);color:#9ceaf0}
+.list{border:1px solid rgba(156,190,216,.14);border-radius:14px;background:rgba(13,26,42,.82);padding:6px 12px}
+#rankList .row{min-height:59px;border-bottom-color:rgba(156,190,216,.09)}
+#rankList .row:first-child{background:linear-gradient(90deg,rgba(243,191,103,.1),transparent 88%)}
+#rankList .row.me{border-radius:10px}
+.reward-card{border-radius:14px;border-color:rgba(156,190,216,.14);background:linear-gradient(120deg,#13263a,#0f1c2c);padding:15px;margin-bottom:10px}
+.reward-card b{font-size:14px;font-weight:850}
+.reward-card span{font-size:11px;color:#91a6ba}
+#taskBox{border-radius:14px;background:rgba(14,28,44,.72);border-color:rgba(156,190,216,.13)}
+#shopList,#puShop{border-radius:14px;background:rgba(13,26,42,.86)}
+/* Profile: player identity + scoreboard + collections + contained activity feed */
+#s-profile{gap:0;padding:calc(env(safe-area-inset-top,0px) + 15px) 18px calc(env(safe-area-inset-bottom,0px) + 108px)!important;overflow-y:auto!important}
+#s-profile .page-head{width:100%;max-width:480px;margin:0 auto 14px!important;padding-bottom:12px}
+#s-profile .page-head h2{margin:0;font-size:27px}
+#s-profile .profile-identity{
+ position:relative;display:grid;grid-template-columns:62px minmax(0,1fr);grid-template-rows:auto auto auto;
+ align-items:center;justify-items:start;column-gap:13px;width:100%;max-width:480px;margin:0 auto 12px;padding:16px;
+ border:1px solid rgba(89,220,231,.22);border-radius:15px;background:linear-gradient(115deg,#142b3d,#101d2e);box-shadow:0 10px 24px rgba(0,0,0,.16)
+}
+#s-profile .profile-identity:before{content:"PLAYER CARD";grid-column:1/-1;grid-row:1;margin:0 0 12px;color:#7bdde5;font-size:8px;font-weight:900;letter-spacing:1.9px}
+#s-profile .profile-identity .avatar{grid-column:1;grid-row:2/5;width:60px;height:60px;flex-basis:60px;margin:0;border:2px solid rgba(89,220,231,.35);box-shadow:0 0 0 4px rgba(89,220,231,.06)}
+#s-profile .profile-identity #pName{grid-column:2;grid-row:2;align-self:end;margin:0 0 3px!important;text-align:left;font-size:17px;font-weight:900}
+#s-profile .profile-identity #pUser{grid-column:2;grid-row:3;text-align:left;font-size:11px;color:#9aafc1}
+#s-profile .profile-meta{grid-column:2;grid-row:4;justify-content:flex-start;margin-top:6px;font-size:9px;color:#8199ad}
+#s-profile .profile-overview{width:100%;max-width:480px;margin:0 auto 13px;padding:15px;border:1px solid rgba(156,190,216,.15);border-radius:15px;background:linear-gradient(145deg,#122338,#0e1b2b)}
+#s-profile .profile-overview .bal{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid rgba(156,190,216,.13);text-align:left}
+#s-profile .profile-overview .bal span{font-size:9px;letter-spacing:1.15px;color:#8da4b8}
+#s-profile .profile-overview .bal b{font-size:28px;color:#83e5eb}
+#s-profile .profile-stats{gap:0}
+#s-profile .profile-stat{padding:5px 4px;border:0;border-right:1px solid rgba(156,190,216,.13);border-radius:0;background:transparent}
+#s-profile .profile-stat:last-child{border-right:0}
+#s-profile .profile-stat b{font-size:21px;font-weight:900}
+#s-profile .profile-stat span{font-size:8px;letter-spacing:.5px;color:#8fa2b5}
+#s-profile .local-caption{margin-top:10px;color:#6f879b;font-size:9px;text-align:right}
+#s-profile #inviteBox{width:100%;max-width:480px;margin:0 auto 13px!important;padding:14px;border:1px solid rgba(89,220,231,.16);border-radius:14px;background:rgba(16,37,52,.75)}
+#s-profile #inviteBox .section-title{margin:0 0 8px}
+#s-profile #inviteBox .btn{min-height:46px;border-radius:10px;font-size:11px}
+#s-profile>.section-title{width:100%;max-width:480px;margin:3px auto 9px!important}
+#s-profile .skins{gap:7px;margin:0 auto 12px}
+#s-profile .skin{padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.035);font-size:10px}
+#s-profile .profile-achievements{width:100%;max-width:480px;margin:0 auto 13px;padding:13px;border:1px solid rgba(156,190,216,.14);border-radius:14px;background:rgba(14,28,44,.72)}
+#s-profile .profile-achievements .section-title{margin:0 0 10px}
+#s-profile .profile-achievements .badges{gap:7px;margin:0}
+#s-profile .profile-achievements .badge{padding:7px 9px;border-radius:9px;background:rgba(255,255,255,.035);font-size:10px}
+#s-profile .profile-achievements .badge.on{background:rgba(243,191,103,.1);border-color:rgba(243,191,103,.25)}
+#s-profile #hist{width:100%;max-width:480px;flex:0 0 auto;min-height:0;max-height:190px!important;overflow-y:auto!important;overflow-x:hidden;margin:0 auto 13px!important;padding:5px 12px;border:1px solid rgba(156,190,216,.14);border-radius:13px;background:rgba(13,26,42,.82)}
+#s-profile #hist .row{padding:13px 3px;border-bottom:1px solid rgba(156,190,216,.09);font-size:11px}
+#s-profile #adminOpen,#s-profile #privacyLink{width:100%;max-width:480px;margin-left:auto;margin-right:auto}
+/* Admin: retain controls, improve legibility */
+#s-admin .stat-card{border-radius:12px;background:#122237;border-color:var(--line)}
+#s-admin .admin-row input{border-radius:10px;background:#0e1b2b}
+/* Bottom navigation: consistent game dock, clear selected state */
+#nav{z-index:50;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:min(92vw,390px);padding:5px;border-radius:17px;background:rgba(10,21,35,.96);border:1px solid rgba(156,190,216,.18);box-shadow:0 9px 28px rgba(0,0,0,.42);backdrop-filter:blur(18px)}
+#nav button{min-height:48px;gap:4px;padding:7px 0 5px;border-radius:12px;color:#788da3;font-size:9px;font-weight:800;letter-spacing:.2px}
+#nav button.on{color:#8be7ec;background:rgba(89,220,231,.1)}
+#nav button.on svg{filter:none}
+#nav svg{width:20px;height:20px}
+/* Keep decorative layers from intercepting taps; give controls a reliable hit area. */
+#s-home .play-card:before,#s-home .play-card:after,#s-home .play-icon{pointer-events:none!important}
+#s-home .home-cta,#s-home .home-cta *{pointer-events:auto}
+#s-home #play{isolation:isolate}
+@media(max-height:740px){
+ #s-home{padding-top:calc(env(safe-area-inset-top,0px) + 8px)!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 104px)!important}
+ #s-home .topbar{margin-bottom:9px!important}
+ #s-home .welcome-line{margin-bottom:8px!important}
+ #s-home .play-card{min-height:218px;padding:15px!important;margin-bottom:10px!important}
+ #s-home .play-card-top{margin-bottom:40px!important}
+ #s-home .play-card:before{width:118px;height:118px;right:18px;top:61px}
+ #s-home .play-icon{width:70px!important;height:70px!important;right:42px!important;top:85px!important}
+ #s-home .hero{margin-bottom:8px!important}
+ #s-home .home-cta .seg button{min-height:38px}
+ #s-home .loadout{margin-bottom:5px!important}
+ #s-home #play{min-height:54px!important}
+}
+@media(max-width:360px){
+ #s-home{padding-left:15px!important;padding-right:15px!important}
+ #s-home .play-card{min-height:236px}
+ #s-home .play-card h2{max-width:210px;font-size:30px!important}
+ #s-home .play-icon{right:25px!important;width:62px!important;height:62px!important}
+ #s-profile{padding-left:15px!important;padding-right:15px!important}
+ #s-profile .profile-identity{grid-template-columns:54px minmax(0,1fr);column-gap:11px;padding:14px}
+ #s-profile .profile-identity .avatar{width:53px;height:53px;flex-basis:53px}
+}
+@media(prefers-reduced-motion:reduce){#s-home .play-card:before{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -1079,7 +1289,6 @@ body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
       <div class="balance-card">
         <div class="balance-head"><span class="balance-label">YOUR POINTS BALANCE</span><span class="balance-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 2.7 6.1L21 9l-4.6 4.4 1.1 6.3L12 16.6 6.5 19.7l1.1-6.3L3 9l6.3-.9L12 2z"/></svg> POINTS EARNED</span></div>
         <div class="bal"><b id="bal">0</b><span>Available points</span></div>
-        <button id="daily" hidden></button>
         <div class="xpbox" id="xpBox" hidden><div class="xp-top"><b id="lvl">Level 1</b><span id="xpTxt"></span></div><div class="xp-bar"><i id="xpFill"></i></div>
           <button class="pill-btn" id="skinBtn">Change skin</button></div>
       </div>
@@ -1099,6 +1308,7 @@ body.reduced-motion .tg-inner{animation:none!important;transform:none!important}
     <div class="home-cta">
       <div class="seg" id="modeSeg"><button data-m="easy">Easy</button><button data-m="normal" class="on">Normal</button><button data-m="hard">Hard</button></div>
       <div class="mode-note" id="modeNote"></div>
+      <button id="daily" hidden></button>
       <div class="loadout" id="loadout"><button class="lo" data-k="s">Shield<b>0</b></button><button class="lo" data-k="d">×2 points<b>0</b></button><button class="lo" data-k="t">+3 sec<b>0</b></button></div>
       <div class="budget" id="budget"></div>
       <button class="btn" id="play"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg>Enter the arena</button>
@@ -1308,8 +1518,8 @@ async function loadDaily() {
     $("streakN").textContent = r.streak;
     sk.hidden = false; sk.classList.toggle("on", r.streak > 0);
     b.hidden = false;
-    if (r.available) { b.disabled = false; b.textContent = "Claim daily bonus +" + r.next_bonus; }
-    else { b.disabled = true; b.textContent = "Next bonus tomorrow +" + r.next_bonus; }
+    if (r.available) { b.disabled = false; b.textContent = "Claim streak bonus  +" + r.next_bonus; }
+    else { b.disabled = true; b.textContent = "Streak claimed  ·  next bonus +" + r.next_bonus; }
   } catch (e) { b.hidden = true; sk.hidden = true; }
 }
 $("daily").onclick = async () => {
