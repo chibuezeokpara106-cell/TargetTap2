@@ -484,6 +484,15 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
     <div class="tx"><b>Watch &amp; earn</b><small id="adInfo">Loading…</small></div>
     <button class="mini" id="adRewards">Watch</button>
   </div>
+  <div class="card admin-box" id="taskBox">
+    <div class="h2">Partner tasks</div>
+    <adsgram-task id="adsgramTask" data-block-id="task-64634" data-debug="true" data-debug-console="true">
+      <div slot="reward" class="muted">Bonus reward</div>
+      <button slot="button" class="mini">Start</button>
+      <button slot="claim" class="mini">Claim</button>
+      <span slot="done" class="muted">Completed</span>
+    </adsgram-task>
+  </div>
   <div class="h2">Power-ups</div>
   <div class="pugrid" id="puShop"></div>
   <div class="h2">Rewards shop</div>
@@ -1369,6 +1378,30 @@ async function init() {
     else fail("Couldn't sign you in", LIMITS[e.message] || "Reason: " + e.message, init);
   }
 }
+
+(function initTaskAd() {
+  const elTask = document.getElementById("adsgramTask");
+  if (!elTask) return;
+  elTask.addEventListener("reward", async () => {
+    try {
+      const { ad_id } = await api("ad_start", { placement: "task" });
+      const r = await api("ad_claim", { ad_id });
+      setBalance(r.balance);
+      sBonus();
+      buzz("notificationOccurred", "success");
+      toast("Task reward claimed!", "ok");
+    } catch (e) {
+      toast(LIMITS[e.message] || "Couldn't claim task reward.", "warn");
+    }
+  });
+  elTask.addEventListener("onError", () => {
+    toast("Task ad error.", "warn");
+  });
+  elTask.addEventListener("onBannerNotFound", () => {
+    // Hidden or no task available
+  });
+})();
+
 drawSound(); drawMode(); drawLoadout();
 init();
 
