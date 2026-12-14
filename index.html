@@ -1203,14 +1203,20 @@ async function loadRanks() {
 
 // ===================== Rewards =====================
 let adController = null;
+const isControllerBlockId = id => /^\d+$/.test(String(id || "").trim()) || /^int-\d+$/.test(String(id || "").trim());
 function getAdController() {
-  if (!adController && AD.blockId && window.Adsgram && typeof window.Adsgram.init === "function") {
-    adController = window.Adsgram.init({ blockId: String(AD.blockId), debug: !!AD.debug });
+  if (!adController && isControllerBlockId(AD.blockId) && window.Adsgram && typeof window.Adsgram.init === "function") {
+    adController = window.Adsgram.init({ blockId: String(AD.blockId).trim(), debug: !!AD.debug });
   }
   return adController;
 }
 async function refreshAds() {
-  if (!AD.blockId) { $("adResult").hidden = true; $("adRewards").disabled = true; $("adInfo").textContent = "Ads aren't set up yet"; return; }
+  if (!isControllerBlockId(AD.blockId)) {
+    $("adResult").hidden = true;
+    $("adRewards").disabled = true;
+    $("adInfo").textContent = AD.blockId ? "Use a numeric or int- block ID for Watch & earn" : "Ads aren't set up yet";
+    return;
+  }
   try {
     const r = await api("ad_status");
     $("adResult").hidden = false;
@@ -1221,7 +1227,7 @@ async function refreshAds() {
 }
 async function watchAd(placement) {
   const ctrl = getAdController();
-  if (!AD.blockId || !ctrl) throw new Error("ads_not_ready");
+  if (!isControllerBlockId(AD.blockId) || !ctrl) throw new Error("ads_not_ready");
   const { ad_id } = await api("ad_start", { placement });
   let res;
   try { res = await ctrl.show(); } catch (e) { throw new Error((e && e.error) ? "ad_unavailable" : "ad_not_completed"); }
