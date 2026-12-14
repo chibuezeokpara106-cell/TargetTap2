@@ -325,40 +325,36 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 @media (prefers-reduced-motion:reduce){.btn-play,.hero .bull,.streak.on .i,.daily::after{animation:none}}
 
 
-/* ---------- Home layout: deliberate vertical bands matching the reference ---------- */
-#v-home{padding:12px 20px 16px;gap:0;overflow:hidden}
-#v-home.on{display:grid;grid-template-rows:auto auto minmax(96px,1fr) auto auto auto auto auto;align-content:stretch;row-gap:clamp(8px,1.5vh,14px)}
+/* ---------- requested spacing and control refinements ----------
+   Home is divided into distinct vertical bands; free height is shared between them. */
+#v-home{padding:12px 22px 18px;gap:0}
+#v-home.on{display:grid;grid-auto-rows:max-content;align-content:space-between}
 #v-home .topbar{gap:9px}
-#v-home .hero{display:flex;min-height:0;height:100%;justify-content:center;gap:9px;padding:0}
-#v-home .hero .bull{width:clamp(70px,13vh,104px);height:auto;aspect-ratio:1}
-#v-home .hero h1{font-size:clamp(25px,5vw,31px)}
-#v-home .hero p{display:none}
-#v-home .modes{gap:9px}
-#v-home .mode{min-height:clamp(66px,10vh,78px)}
-#v-home .modenote{margin:0;min-height:16px}
-#v-home .loadrow{gap:9px}
-#v-home .lo{min-height:46px}
-#v-home #play{width:87%;justify-self:center;min-height:50px;font-size:20px;margin:0;border-radius:18px}
-#v-home .budget{width:92%;justify-self:center;padding:0;gap:6px}
+#v-home .hero{padding:7px 0 5px}
+#v-home .modes{gap:10px}
+#v-home .mode{min-height:76px}
+#v-home .modenote{margin-top:0}
+#v-home .loadrow{gap:10px}
+#v-home #play{width:calc(100% - 8px);justify-self:center;min-height:50px;font-size:20px;margin:0}
+#v-home .budget{padding:0 10px;gap:6px}
 #v-home .budget-top{font-size:12px}
 #v-home .icon-btn#vib,#v-home .icon-btn#snd{width:38px;height:38px}
 #v-home .icon-btn#vib .i,#v-home .icon-btn#snd .i{width:20px;height:20px}
-@media(max-height:740px){#v-home{padding-top:8px;padding-bottom:10px}#v-home.on{row-gap:clamp(6px,1.1vh,10px)}#v-home .hero .bull{width:clamp(62px,11vh,82px)}#v-home .mode{min-height:64px}#v-home #play{min-height:52px}}
-@media(max-height:600px){#v-home.on{grid-template-rows:auto auto minmax(72px,1fr) auto auto auto auto auto}#v-home .hero .bull{width:58px}#v-home .mode{min-height:58px}#v-home .lo{min-height:40px}#v-home #play{min-height:48px}}
-#v-result{gap:8px;padding:12px 16px 16px}
-#v-result .res-title{padding-top:3px}
-#v-result .res-score b{font-size:48px}
-#v-result .stats3{gap:7px}
-#v-result .stat{padding:7px 3px}
-#v-result .stat b{font-size:17px}
-#v-result .xpcard{padding:8px 11px}
-#v-result .res-actions{gap:7px;margin-top:clamp(10px,2.2vh,18px)}
-#v-result .res-actions .btn{min-height:42px;font-size:15px}
-#v-result .res-actions .btn-play{min-height:49px;font-size:19px}
+/* Results screen restored to the original index(4).html styling. */
 .pod .av{position:relative;overflow:hidden}
 .pod .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 @media(max-height:740px){#v-home{padding-top:8px;padding-bottom:12px}#v-home .mode{min-height:66px}#v-home .hero{padding:2px 0}#v-home .hero .bull{width:64px;height:64px}#v-home #play{min-height:47px}#v-home.on{align-content:space-between}}
 @media(max-width:370px){#v-home{padding-left:16px;padding-right:16px}#v-result .res-score b{font-size:45px}}
+
+/* v14: small Home spacing refinements only */
+#v-home .loadrow{transform:translateY(-5px)}
+#v-home #play{width:calc(100% - 16px);min-height:48px;font-size:19px;transform:translateY(-5px)}
+#v-home .budget{margin-top:-7px}
+@media(max-height:740px){
+  #v-home .loadrow{transform:translateY(-4px)}
+  #v-home #play{min-height:46px;transform:translateY(-4px)}
+  #v-home .budget{margin-top:-6px}
+}
 
 
 </style>
@@ -700,12 +696,12 @@ const PENTA = [0, 2, 4, 7, 9];                               // hits climb a hap
 const hz = semi => 523.25 * Math.pow(2, semi / 12);
 const sTap = () => { note(520, 0, .045, .012, "sine"); };
 const sStart = () => [0, 3, 7].forEach((s, i) => note(hz(s), i * .075, .12, .032, "sine"));
-const sHit = c => {                               // sharper, quicker arcade hit; combo sound stays separate
+const sHit = c => {                               // light, crisp target tap; combo sound remains separate
   c = c || 0;
-  const variation = rand(-16, 16) + (c % 4) * 4;
-  puff(0, .018, .095, 3200);                      // short bright click transient
-  note(980 + variation * 2, 0, .038, .026, "square", { sweep: 260, attack: .001 });
-  note(620 + variation, .006, .052, .022, "triangle", { sweep: 180, attack: .001 });
+  const variation = rand(-10, 10) + (c % 4) * 3;
+  puff(0, .018, .045, 2600);                      // very short, soft contact click
+  note(610 + variation, 0, .065, .045, "sine", { sweep: 880 + variation * 2, attack: .002 });
+  note(1220 + variation * 2, .006, .028, .009, "sine", { sweep: 1480, attack: .001 });
 };
 const sGold = () => [0, 7, 12].forEach((s, i) => note(hz(s + 7), i * .075, .18, .032, "sine"));
 const sHeart = () => { note(440, 0, .13, .03, "sine"); note(660, .09, .18, .028, "sine"); };
