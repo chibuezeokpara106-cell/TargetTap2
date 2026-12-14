@@ -356,6 +356,37 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 #v-home .budget{padding:0 10px;gap:5px;margin-top:9px;font-size:11px}
 #v-home .budget .xpbar{height:4px}
 @media(max-width:370px){#v-home{padding-left:16px;padding-right:16px}}
+
+/* ---------- UI polish fixes (hero scale, adsgram task alignment, result actions spacing) ---------- */
+.hero{gap:8px}
+.hero .bull{width:92px;height:86px}
+.hero h1{font-size:31px;letter-spacing:1.1px}
+@media (max-height:800px){
+  .hero .bull{width:76px;height:70px}
+  .hero h1{font-size:27px}
+}
+
+#taskBox{overflow:hidden}
+#adsgramTask{display:block;width:100%;max-width:100%}
+#adsgramTask [slot="reward"]{display:block;line-height:1.3;margin-top:2px}
+#adsgramTask [slot="button"],
+#adsgramTask [slot="claim"]{
+  min-width:74px;
+  min-height:32px;
+  padding:0 12px;
+  margin:0;
+  flex-shrink:0;
+}
+
+#v-result .res-actions{
+  margin-top:4px;
+  gap:11px;
+  padding-bottom:14px;
+}
+#v-result .res-actions .btn-link{
+  margin-top:2px;
+}
+
 </style>
 </head>
 <body>
