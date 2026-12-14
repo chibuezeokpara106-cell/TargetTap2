@@ -324,6 +324,35 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 #toast.warn{border-color:rgba(255,75,92,.7)}
 @media (prefers-reduced-motion:reduce){.btn-play,.hero .bull,.streak.on .i,.daily::after{animation:none}}
 
+
+/* ---------- requested spacing and control refinements ---------- */
+#v-home{padding:10px 20px 18px;gap:14px}
+#v-home .topbar{gap:9px}
+#v-home .hero{padding:5px 0 3px}
+#v-home .modes{gap:10px}
+#v-home .mode{min-height:74px}
+#v-home .modenote{margin-top:-3px}
+#v-home .loadrow{gap:10px}
+#v-home #play{width:calc(100% - 8px);align-self:center;min-height:50px;font-size:20px;margin-top:3px}
+#v-home .budget{padding:3px 10px 0;gap:6px}
+#v-home .budget-top{font-size:12px}
+#v-home .icon-btn#vib,#v-home .icon-btn#snd{width:38px;height:38px}
+#v-home .icon-btn#vib .i,#v-home .icon-btn#snd .i{width:20px;height:20px}
+#v-result{gap:10px;padding:14px 16px 16px}
+#v-result .res-title{padding-top:5px}
+#v-result .res-score b{font-size:48px}
+#v-result .stats3{gap:7px}
+#v-result .stat{padding:7px 3px}
+#v-result .stat b{font-size:17px}
+#v-result .xpcard{padding:8px 11px}
+#v-result .res-actions{gap:7px}
+#v-result .res-actions .btn{min-height:42px;font-size:15px}
+#v-result .res-actions .btn-play{min-height:49px;font-size:19px}
+.pod .av{position:relative;overflow:hidden}
+.pod .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+@media(max-height:740px){#v-home{gap:10px;padding-top:8px;padding-bottom:12px}#v-home .mode{min-height:66px}#v-home .hero{padding:1px 0}#v-home .hero .bull{width:64px;height:64px}#v-home #play{min-height:47px}}
+@media(max-width:370px){#v-home{padding-left:16px;padding-right:16px}#v-result .res-score b{font-size:45px}}
+
 </style>
 </head>
 <body>
@@ -342,6 +371,7 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2-.5-1 0-2 1.5-2H18a3 3 0 0 0 3-3 9 9 0 0 0-9-11z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="11" r="1"/></symbol>
 <symbol id="i-sound-on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></symbol>
 <symbol id="i-sound-off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></symbol>
+<symbol id="i-vibrate" viewBox="0 0 24 24"><path d="M8 5h8v14H8z"/><path d="M4 8v8M1.5 10v4M20 8v8M22.5 10v4"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
 <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7-6.3-3.6L5.7 21l1.5-7L2 9.3l7-.8z"/></symbol>
@@ -365,7 +395,8 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
     <div class="spacer"></div>
     <button class="icon-btn" id="chestTop" aria-label="Lucky chests" hidden><svg class="i"><use href="#i-chest"/></svg><span class="badge" id="chestBadge">0</span></button>
     <div class="chip coins"><svg class="i"><use href="#i-coin"/></svg><b id="bal">0</b></div>
-    <button class="icon-btn" id="snd" aria-label="Sound"></button>
+    <button class="icon-btn" id="vib" aria-label="Vibration" title="Toggle vibration"><svg class="i s"><use href="#i-vibrate"/></svg></button>
+    <button class="icon-btn" id="snd" aria-label="Sound" title="Toggle sound"></button>
   </div>
 
   <div class="card lvlcard">
@@ -481,7 +512,6 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
   </div>
   <div class="h2">Recent activity</div>
   <div class="list" id="hist"></div>
-  <div class="row2"><button class="btn btn-soft" id="sndBtn2"></button><button class="btn btn-soft" id="hapBtn"></button></div>
   <div class="row2"><button class="btn btn-soft" id="howBtn"><svg class="i s"><use href="#i-help"/></svg>How to play</button><button class="btn btn-soft" id="adminOpen" hidden>Admin panel</button></div>
   <button class="btn btn-link" id="privacyLink">Privacy policy and terms</button>
 </section>
@@ -660,22 +690,22 @@ function puff(at, dur, vol, hp, lp) {                        // a short burst of
 }
 const PENTA = [0, 2, 4, 7, 9];                               // hits climb a happy pentatonic scale as your combo grows
 const hz = semi => 523.25 * Math.pow(2, semi / 12);
-const sTap = () => { puff(0, .03, .03, 3000); note(900, 0, .05, .02, "triangle"); };
-const sStart = () => [0, 4, 7, 12].forEach((s, i) => note(hz(s), i * .08, .16, .055, "triangle"));
+const sTap = () => { note(520, 0, .045, .012, "sine"); };
+const sStart = () => [0, 3, 7].forEach((s, i) => note(hz(s), i * .075, .12, .032, "sine"));
 const sHit = c => {
-  c = c || 0; const f = hz(PENTA[c % 5] + 12 * Math.min(2, Math.floor(c / 5)));
-  note(f, 0, .2, .075, "sine"); note(f * 2, 0, .13, .022, "triangle", { detune: 5 }); puff(0, .03, .03, 4000);
+  c = c || 0; const f = 470 + (c % 4) * 42;
+  note(f, 0, .075, .035, "sine"); note(f * 1.5, .008, .045, .009, "sine");
 };
-const sGold = () => [0, 4, 7, 12, 16].forEach((s, i) => { note(hz(s + 12), i * .055, .22, .05, "sine"); note(hz(s + 24), i * .055, .12, .018, "triangle"); });
-const sHeart = () => { note(hz(7), 0, .18, .055, "sine"); note(hz(12), .09, .3, .055, "sine"); note(hz(19), .09, .2, .02, "triangle"); };
-const sMiss = () => { note(190, 0, .24, .1, "sine", { sweep: 55 }); puff(0, .14, .07, 0, 500); };
-const sDecoy = () => { note(130, 0, .26, .04, "square"); note(138, 0, .26, .035, "square"); note(100, .05, .2, .05, "sawtooth", { sweep: 70 }); };
-const sBlock = () => { note(1175, 0, .22, .045, "triangle"); note(1760, 0, .16, .025, "sine"); puff(0, .05, .03, 5000); };
+const sGold = () => [0, 7, 12].forEach((s, i) => note(hz(s + 7), i * .075, .18, .032, "sine"));
+const sHeart = () => { note(440, 0, .13, .03, "sine"); note(660, .09, .18, .028, "sine"); };
+const sMiss = () => { note(150, 0, .11, .045, "sine", { sweep: 105 }); };
+const sDecoy = () => { note(205, 0, .09, .035, "triangle", { sweep: 145 }); note(175, .07, .08, .025, "sine"); };
+const sBlock = () => { note(390, 0, .08, .03, "sine"); note(590, .045, .07, .018, "sine"); };
 const sCombo = m => { [0, 4, 7].forEach((s, i) => note(hz(s + 12), i * .03, .34, .04, "triangle")); note(hz(24 + (m % 5)), .1, .25, .03, "sine"); };
-const sTick = sec => note(sec === 1 ? 1320 : 1000, 0, .06, .03, "square");
-const sEnd = () => { [7, 12, 16, 19].forEach((s, i) => note(hz(s), i * .1, .32, .055, "sine")); note(hz(24), .42, .5, .05, "triangle"); };
-const sBonus = () => { note(hz(12), 0, .09, .05, "sine"); note(hz(19), .07, .22, .05, "sine"); };
-const sChest = () => { puff(0, .5, .045, 0, 900); [12, 16, 19, 24, 28].forEach((s, i) => note(hz(s), .35 + i * .07, .26, .045, "sine")); };
+const sTick = sec => note(sec === 1 ? 740 : 560, 0, .055, .018, "sine");
+const sEnd = () => [0, 4, 7].forEach((s, i) => note(hz(s), i * .085, .19, .035, "sine"));
+const sBonus = () => { note(660, 0, .09, .03, "sine"); note(880, .08, .14, .028, "sine"); };
+const sChest = () => [0, 4, 7, 12].forEach((s, i) => note(hz(s + 7), .12 + i * .07, .17, .028, "sine"));
 function unlockAudio() {
   try { const c = audio(); if (!c) return; const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch (e) {}
 }
@@ -746,16 +776,18 @@ function drawStreak(n) { $("streakN").textContent = n; $("streak").classList.tog
 function drawChest() { $("chestTop").hidden = me.chests <= 0; $("chestBadge").textContent = me.chests; }
 function drawSound() {
   $("snd").innerHTML = ico(soundOn ? "sound-on" : "sound-off", "s");
-  $("sndBtn2").textContent = "Sound: " + (soundOn ? "On" : "Off");
-  $("hapBtn").textContent = "Vibration: " + (hapticsOn ? "On" : "Off");
+  $("snd").setAttribute("aria-label", soundOn ? "Turn sound off" : "Turn sound on");
+  $("vib").innerHTML = ico(hapticsOn ? "vibrate" : "vibrate", "s");
+  $("vib").style.opacity = hapticsOn ? "1" : ".45";
+  $("vib").setAttribute("aria-label", hapticsOn ? "Turn vibration off" : "Turn vibration on");
 }
 function toggleSound() {
   soundOn = !soundOn;
   try { localStorage.setItem("tt_sound", soundOn ? "on" : "off"); } catch (e) {}
   drawSound(); if (soundOn) { unlockAudio(); sTap(); }
 }
-$("snd").onclick = toggleSound; $("sndBtn2").onclick = toggleSound;
-$("hapBtn").onclick = () => {
+$("snd").onclick = toggleSound;
+$("vib").onclick = () => {
   hapticsOn = !hapticsOn;
   try { localStorage.setItem("tt_haptics", hapticsOn ? "on" : "off"); } catch (e) {}
   drawSound(); if (hapticsOn) buzz("impactOccurred", "medium");
@@ -1119,7 +1151,9 @@ function podium(rows) {
   [1, 0, 2].forEach(i => {                                     // left to right: 2nd, 1st, 3rd
     const p = rows[i], d = el("div", "pod" + (p.me ? " me" : ""));
     d.style.setProperty("--pc", colour[i]);
-    d.append(el("div", "av", (p.name || "?").charAt(0).toUpperCase()), el("div", "nm", p.name), el("div", "pt", fmt(p.points) + " pts"));
+    const av = el("div", "av", (p.name || "?").charAt(0).toUpperCase());
+    if (p.photo_url) { const im = document.createElement("img"); im.alt = ""; im.onerror = () => { im.remove(); av.textContent = (p.name || "?").charAt(0).toUpperCase(); }; im.src = p.photo_url; av.textContent = ""; av.appendChild(im); }
+    d.append(av, el("div", "nm", p.name), el("div", "pt", fmt(p.points) + " pts"));
     const blk = el("div", "blk", String(i + 1)); blk.style.height = height[i] + "px";
     d.appendChild(blk); box.appendChild(d);
   });
@@ -1145,7 +1179,7 @@ async function loadRanks() {
       return;
     }
     const r = await api("leaderboard", { period }); box.textContent = "";
-    const rows = r.top.map(p => ({ name: p.name, points: p.balance, me: p.me }));
+    const rows = r.top.map(p => ({ name: p.name, points: p.balance, me: p.me, photo_url: p.photo_url || p.avatar_url || "" }));
     const you = el("div", "card you");
     you.append(el("span", "", r.me ? "Your rank" : "No score this week yet"), el("b", "", r.me ? "#" + fmt(r.me.rank) : "–"));
     box.appendChild(you);
