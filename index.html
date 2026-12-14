@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0a0618">
 <title>Target Tap</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src='//libtl.com/sdk.js' data-zone='12451916' data-sdk='show_12451916'></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -563,7 +563,7 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 "use strict";
 // ===================== Config =====================
 const CFG = { fn: "https://gdtjdmxcrrfuvgrtosbw.supabase.co/functions/v1/game" };
-const AD = { zone: "12451916" };                       // Monetag zone
+const AD = { blockId: "task-64634", debug: true };    // AdsGram block ID (set debug: false before going live)
 const INVITE_BASE = "https://t.me/TargetTap2Bot/play";
 const PRIVACY_URL = "https://chibuezeokpara106-cell.github.io/TargetTap2/privacy.html";
 const PTS = 3, ROUND_MS = 30000;
@@ -1193,8 +1193,15 @@ async function loadRanks() {
 }
 
 // ===================== Rewards =====================
+let adController = null;
+function getAdController() {
+  if (!adController && AD.blockId && window.Adsgram && typeof window.Adsgram.init === "function") {
+    adController = window.Adsgram.init({ blockId: String(AD.blockId), debug: !!AD.debug });
+  }
+  return adController;
+}
 async function refreshAds() {
-  if (!AD.zone) { $("adResult").hidden = true; $("adRewards").disabled = true; $("adInfo").textContent = "Ads aren't set up yet"; return; }
+  if (!AD.blockId) { $("adResult").hidden = true; $("adRewards").disabled = true; $("adInfo").textContent = "Ads aren't set up yet"; return; }
   try {
     const r = await api("ad_status");
     $("adResult").hidden = false;
@@ -1204,12 +1211,12 @@ async function refreshAds() {
   } catch (e) { $("adResult").hidden = true; }
 }
 async function watchAd(placement) {
-  const fn = window["show_" + AD.zone];
-  if (!AD.zone || typeof fn !== "function") throw new Error("ads_not_ready");
+  const ctrl = getAdController();
+  if (!AD.blockId || !ctrl) throw new Error("ads_not_ready");
   const { ad_id } = await api("ad_start", { placement });
   let res;
-  try { res = await fn({ ymid: ad_id, requestVar: placement }); } catch (e) { throw new Error("ad_unavailable"); }
-  if (res && res.reward_event_type && res.reward_event_type !== "valued") throw new Error("ad_not_completed");
+  try { res = await ctrl.show(); } catch (e) { throw new Error((e && e.error) ? "ad_unavailable" : "ad_not_completed"); }
+  if (res && res.done === false) throw new Error("ad_not_completed");
   return api("ad_claim", { ad_id });
 }
 ["adResult", "adRewards"].forEach(id => $(id).onclick = async () => {
