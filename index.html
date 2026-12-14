@@ -325,37 +325,33 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 @media (prefers-reduced-motion:reduce){.btn-play,.hero .bull,.streak.on .i,.daily::after{animation:none}}
 
 
-/* ---------- requested spacing and control refinements ----------
-   Home is divided into distinct vertical bands; free height is shared between them. */
-#v-home{padding:12px 22px 18px;gap:0}
-#v-home.on{display:grid;grid-auto-rows:max-content;align-content:space-between}
+/* ---------- requested spacing and control refinements ---------- */
+#v-home{padding:10px 20px 18px;gap:14px}
 #v-home .topbar{gap:9px}
-#v-home .hero{padding:7px 0 5px}
+#v-home .hero{padding:5px 0 3px}
 #v-home .modes{gap:10px}
-#v-home .mode{min-height:76px}
-#v-home .modenote{margin-top:0}
+#v-home .mode{min-height:74px}
+#v-home .modenote{margin-top:-3px}
 #v-home .loadrow{gap:10px}
-#v-home #play{width:calc(100% - 8px);justify-self:center;min-height:50px;font-size:20px;margin:0}
-#v-home .budget{padding:0 10px;gap:6px}
+#v-home #play{width:calc(100% - 8px);align-self:center;min-height:50px;font-size:20px;margin-top:3px}
+#v-home .budget{padding:3px 10px 0;gap:6px}
 #v-home .budget-top{font-size:12px}
 #v-home .icon-btn#vib,#v-home .icon-btn#snd{width:38px;height:38px}
 #v-home .icon-btn#vib .i,#v-home .icon-btn#snd .i{width:20px;height:20px}
-/* Results screen restored to the original index(4).html styling. */
+#v-result{gap:10px;padding:14px 16px 16px}
+#v-result .res-title{padding-top:5px}
+#v-result .res-score b{font-size:48px}
+#v-result .stats3{gap:7px}
+#v-result .stat{padding:7px 3px}
+#v-result .stat b{font-size:17px}
+#v-result .xpcard{padding:8px 11px}
+#v-result .res-actions{gap:7px}
+#v-result .res-actions .btn{min-height:42px;font-size:15px}
+#v-result .res-actions .btn-play{min-height:49px;font-size:19px}
 .pod .av{position:relative;overflow:hidden}
 .pod .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
-@media(max-height:740px){#v-home{padding-top:8px;padding-bottom:12px}#v-home .mode{min-height:66px}#v-home .hero{padding:2px 0}#v-home .hero .bull{width:64px;height:64px}#v-home #play{min-height:47px}#v-home.on{align-content:space-between}}
+@media(max-height:740px){#v-home{gap:10px;padding-top:8px;padding-bottom:12px}#v-home .mode{min-height:66px}#v-home .hero{padding:1px 0}#v-home .hero .bull{width:64px;height:64px}#v-home #play{min-height:47px}}
 @media(max-width:370px){#v-home{padding-left:16px;padding-right:16px}#v-result .res-score b{font-size:45px}}
-
-/* v14: small Home spacing refinements only */
-#v-home .loadrow{transform:translateY(-5px)}
-#v-home #play{width:calc(100% - 16px);min-height:48px;font-size:19px;transform:translateY(-5px)}
-#v-home .budget{margin-top:-7px}
-@media(max-height:740px){
-  #v-home .loadrow{transform:translateY(-4px)}
-  #v-home #play{min-height:46px;transform:translateY(-4px)}
-  #v-home .budget{margin-top:-6px}
-}
-
 
 </style>
 </head>
@@ -696,12 +692,9 @@ const PENTA = [0, 2, 4, 7, 9];                               // hits climb a hap
 const hz = semi => 523.25 * Math.pow(2, semi / 12);
 const sTap = () => { note(520, 0, .045, .012, "sine"); };
 const sStart = () => [0, 3, 7].forEach((s, i) => note(hz(s), i * .075, .12, .032, "sine"));
-const sHit = c => {                               // light, crisp target tap; combo sound remains separate
-  c = c || 0;
-  const variation = rand(-10, 10) + (c % 4) * 3;
-  puff(0, .018, .045, 2600);                      // very short, soft contact click
-  note(610 + variation, 0, .065, .045, "sine", { sweep: 880 + variation * 2, attack: .002 });
-  note(1220 + variation * 2, .006, .028, .009, "sine", { sweep: 1480, attack: .001 });
+const sHit = c => {
+  c = c || 0; const f = 470 + (c % 4) * 42;
+  note(f, 0, .075, .035, "sine"); note(f * 1.5, .008, .045, .009, "sine");
 };
 const sGold = () => [0, 7, 12].forEach((s, i) => note(hz(s + 7), i * .075, .18, .032, "sine"));
 const sHeart = () => { note(440, 0, .13, .03, "sine"); note(660, .09, .18, .028, "sine"); };
