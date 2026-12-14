@@ -2,53 +2,427 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Target Tap: Privacy Policy and Terms</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0618">
+<title>Target Tap — Privacy Policy &amp; Terms of Use</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#080d18;color:#e9eefb;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
-main{max-width:680px;margin:0 auto;padding:28px 20px 60px}
-h1{font-size:26px;margin:0 0 4px} h2{font-size:18px;margin:28px 0 6px;color:#55e5f2}
-p,li{color:#c3cfe2;font-size:15px} .muted{color:#7f8fa8;font-size:13px} a{color:#55e5f2}
+:root{
+  --bg0:#0a0618;
+  --bg1:#10082a;
+  --surface:rgba(255,255,255,.045);
+  --surface-strong:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10);
+  --line-bright:rgba(255,255,255,.18);
+  --tx:#fff8ff;
+  --tx-soft:#dfd7f5;
+  --mu:#9f92c9;
+  --pink:#ff4d9d;
+  --cyan:#2de2ff;
+  --yellow:#ffd84a;
+  --violet:#8b5cff;
+  --green:#7dff6b;
+  --font:"Fredoka",ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;
+  background-color:var(--bg0);
+  background-image:
+    radial-gradient(95% 45% at 0% 0%,rgba(139,92,255,.32),transparent 60%),
+    radial-gradient(90% 45% at 100% 100%,rgba(255,77,157,.24),transparent 60%),
+    radial-gradient(rgba(255,255,255,.055) 1.2px,transparent 1.3px),
+    linear-gradient(180deg,var(--bg1),var(--bg0));
+  background-size:auto,auto,28px 28px,auto;
+  background-attachment:fixed;
+  color:var(--tx);
+  font-family:var(--font);
+  font-weight:500;
+  font-size:15.5px;
+  line-height:1.68;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.wrap{
+  max-width:740px;
+  margin:0 auto;
+  padding:36px 20px 72px;
+}
+
+/* Top header / hero */
+.hero{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+  border:1px solid var(--line-bright);
+  border-radius:26px;
+  padding:28px 26px 24px;
+  margin-bottom:20px;
+  box-shadow:0 20px 50px rgba(4,2,14,.55), inset 0 1px 0 rgba(255,255,255,.14);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+}
+.hero::after{
+  content:"";
+  position:absolute;
+  top:-60px;
+  right:-60px;
+  width:210px;
+  height:210px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(255,77,157,.22),transparent 70%);
+  pointer-events:none;
+}
+.brand-top{
+  display:flex;
+  align-items:center;
+  gap:16px;
+}
+.emblem{
+  width:54px;
+  height:54px;
+  flex:none;
+  filter:drop-shadow(0 8px 18px rgba(255,61,127,.42));
+}
+.title-group h1{
+  margin:0;
+  font-size:29px;
+  font-weight:700;
+  letter-spacing:.6px;
+  line-height:1.1;
+}
+.title-group h1 span{color:var(--pink)}
+.subtitle{
+  margin-top:4px;
+  font-size:14.5px;
+  color:var(--tx-soft);
+}
+.meta-bar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin-top:18px;
+  padding-top:16px;
+  border-top:1px solid var(--line);
+}
+.pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 12px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:.2px;
+  background:rgba(255,255,255,.065);
+  border:1px solid var(--line);
+  color:var(--tx-soft);
+}
+.pill .dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 8px var(--green);
+}
+
+/* Quick navigation */
+.toc{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:22px;
+}
+.toc a{
+  display:inline-flex;
+  align-items:center;
+  padding:7px 13px;
+  border-radius:12px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  color:var(--mu);
+  font-size:12.5px;
+  font-weight:600;
+  text-decoration:none;
+  transition:all .18s ease;
+}
+.toc a:hover{
+  color:var(--tx);
+  border-color:rgba(45,226,255,.45);
+  background:rgba(45,226,255,.09);
+  transform:translateY(-1px);
+}
+
+/* Section cards */
+.sections{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.card{
+  background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.022));
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:22px 24px;
+  box-shadow:0 10px 28px rgba(4,2,14,.32), inset 0 1px 0 rgba(255,255,255,.07);
+  scroll-margin-top:20px;
+}
+.card-head{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  margin-bottom:12px;
+}
+.num{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:28px;
+  height:28px;
+  padding:0 8px;
+  border-radius:10px;
+  font-size:12px;
+  font-weight:700;
+  color:var(--cyan);
+  background:rgba(45,226,255,.12);
+  border:1px solid rgba(45,226,255,.28);
+}
+.card h2{
+  margin:0;
+  font-size:17.5px;
+  font-weight:700;
+  letter-spacing:.2px;
+  color:var(--tx);
+}
+.card p{
+  margin:0 0 12px;
+  color:var(--tx-soft);
+}
+.card p:last-child{margin-bottom:0}
+
+/* Clean custom list */
+.clean-list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.clean-list li{
+  position:relative;
+  padding-left:20px;
+  color:var(--tx-soft);
+}
+.clean-list li::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:.62em;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--yellow),var(--pink));
+}
+
+/* Inline data tags */
+.tag-grid{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-top:12px;
+}
+.tag{
+  padding:4px 10px;
+  border-radius:9px;
+  font-size:12px;
+  font-weight:600;
+  color:var(--tx-soft);
+  background:rgba(255,255,255,.05);
+  border:1px solid var(--line);
+}
+
+/* Contact CTA box */
+.contact-box{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:14px;
+  margin-top:6px;
+  padding:14px 16px;
+  border-radius:16px;
+  background:rgba(139,92,255,.11);
+  border:1px solid rgba(139,92,255,.32);
+}
+.contact-box span{
+  color:var(--tx-soft);
+  font-size:14px;
+}
+.tg-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 16px;
+  border-radius:12px;
+  font-size:13.5px;
+  font-weight:700;
+  color:#2b1a00;
+  background:linear-gradient(180deg,#ffe786,#ffbf2e);
+  box-shadow:0 3px 0 #b5810f;
+  text-decoration:none;
+  transition:transform .12s ease;
+}
+.tg-btn:hover{transform:translateY(-1px)}
+.tg-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b5810f}
+
+a.inline-link{
+  color:var(--yellow);
+  text-decoration:none;
+  border-bottom:1px solid rgba(255,216,74,.45);
+}
+a.inline-link:hover{color:var(--tx);border-bottom-color:var(--pink)}
+
+footer{
+  margin-top:26px;
+  text-align:center;
+  color:var(--mu);
+  font-size:12.5px;
+}
+
+@media (max-width:520px){
+  .wrap{padding:22px 14px 52px}
+  .hero{padding:22px 18px 20px;border-radius:22px}
+  .title-group h1{font-size:24px}
+  .card{padding:18px 18px;border-radius:18px}
+  .card h2{font-size:16.5px}
+}
 </style>
 </head>
 <body>
-<main>
-<h1>Target Tap</h1>
-<div class="muted">Privacy Policy and Terms of Use. Last updated: December 2026.</div>
+<div class="wrap">
+  <header class="hero">
+    <div class="brand-top">
+      <svg class="emblem" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="48" fill="#ff3d7f"/>
+        <circle cx="50" cy="50" r="37" fill="#fff"/>
+        <circle cx="50" cy="50" r="26" fill="#ff3d7f"/>
+        <circle cx="50" cy="50" r="15" fill="#fff"/>
+        <circle cx="50" cy="50" r="7" fill="#ff3d7f"/>
+      </svg>
+      <div class="title-group">
+        <h1>TARGET <span>TAP</span></h1>
+        <div class="subtitle">Privacy Policy &amp; Terms of Use</div>
+      </div>
+    </div>
+    <div class="meta-bar">
+      <span class="pill"><span class="dot"></span>Effective: December 2026</span>
+      <span class="pill">Telegram Mini App</span>
+      <span class="pill">Optional Ads &amp; Tasks</span>
+    </div>
+  </header>
 
-<h2>What we collect</h2>
-<p>When you open Target Tap from Telegram, we receive your Telegram ID, username and display name from Telegram. We store them together with your points balance, game results, streak, achievements, invites and a record of your points activity.</p>
+  <nav class="toc" aria-label="Document sections">
+    <a href="#collect">1. Data We Collect</a>
+    <a href="#use">2. How We Use It</a>
+    <a href="#ads">3. Ads &amp; Tasks</a>
+    <a href="#sharing">4. Sharing &amp; Storage</a>
+    <a href="#choices">5. Your Choices</a>
+    <a href="#terms">6. Terms of Use</a>
+    <a href="#contact">7. Contact</a>
+  </nav>
 
-<h2>Why we collect it</h2>
-<ul>
-<li>To keep your account, points and rankings.</li>
-<li>To prevent cheating and abuse.</li>
-<li>To pay out rewards such as daily bonuses, invites and ad rewards.</li>
-</ul>
+  <main class="sections">
+    <section class="card" id="collect">
+      <div class="card-head">
+        <span class="num">01</span>
+        <h2>What We Collect</h2>
+      </div>
+      <p>When you launch Target Tap from Telegram, we receive basic account identifiers from Telegram so your progress can be saved across sessions.</p>
+      <div class="tag-grid">
+        <span class="tag">Telegram ID</span>
+        <span class="tag">Username &amp; Display Name</span>
+        <span class="tag">Points &amp; Activity History</span>
+        <span class="tag">XP, Level &amp; Skins</span>
+        <span class="tag">Chests &amp; Power-Ups</span>
+        <span class="tag">Scores, Streaks &amp; Achievements</span>
+        <span class="tag">Referral Invites</span>
+      </div>
+    </section>
 
-<h2>Advertising</h2>
-<p>Target Tap shows rewarded ads and tasks from third-party ad networks (currently Monetag and AdsGram). These networks may receive technical information such as your Telegram ID, device and approximate location, and have their own privacy policies. Watching ads is always optional.</p>
+    <section class="card" id="use">
+      <div class="card-head">
+        <span class="num">02</span>
+        <h2>Why We Collect It</h2>
+      </div>
+      <ul class="clean-list">
+        <li>Maintain your player profile, level progression, target skins, power-up inventory, points balance, and leaderboard standings.</li>
+        <li>Protect fair play through round verification, daily earning caps, and automated anti-cheat checks.</li>
+        <li>Credit earned rewards accurately, including daily streak bonuses, lucky chests, friend referrals, partner tasks, and optional rewarded ads.</li>
+      </ul>
+    </section>
 
-<h2>Who can see your data</h2>
-<p>Other players can see your first name and points on the leaderboard. We do not sell your personal data. The game runs on third-party services (Telegram, GitHub Pages and Supabase) that process data on our behalf.</p>
+    <section class="card" id="ads">
+      <div class="card-head">
+        <span class="num">03</span>
+        <h2>Advertising &amp; Partner Tasks</h2>
+      </div>
+      <p>Target Tap includes optional rewarded ads and partner tasks powered by third-party providers such as AdsGram and other integrated ad networks. When you interact with an ad or task, those providers may receive technical signals—such as your Telegram ID, device information, task/ad completion status, and approximate region—under their own privacy policies.</p>
+      <p>Engaging with ads or partner tasks is completely optional. In-game rewards are issued only after an ad view or task action is completed and verified.</p>
+    </section>
 
-<h2>How long we keep it</h2>
-<p>Account and points data is kept while your account exists. Detailed round data and security logs are deleted automatically after a limited time.</p>
+    <section class="card" id="sharing">
+      <div class="card-head">
+        <span class="num">04</span>
+        <h2>Who Can See Your Data &amp; Retention</h2>
+      </div>
+      <ul class="clean-list">
+        <li><strong>Leaderboard visibility:</strong> Other players can see your display name, points, and rank on public leaderboards.</li>
+        <li><strong>No data sales:</strong> We never sell or rent your personal information to third parties.</li>
+        <li><strong>Service infrastructure:</strong> Target Tap operates on Telegram, GitHub Pages, and Supabase, which process and store game data securely on our behalf.</li>
+        <li><strong>Retention:</strong> Profile, progression, and points records remain stored while your account is active. Detailed round telemetry and anti-abuse logs are kept for a limited period and periodically purged or anonymized.</li>
+      </ul>
+    </section>
 
-<h2>Your choices</h2>
-<p>To ask for your data to be deleted, message the bot @Thaboycollins on Telegram. You can stop using the game at any time.</p>
+    <section class="card" id="choices">
+      <div class="card-head">
+        <span class="num">05</span>
+        <h2>Your Choices &amp; Data Deletion</h2>
+      </div>
+      <p>You can adjust sound and vibration settings inside the app or stop using Target Tap at any time. If you would like your account and associated game data deleted, contact <a class="inline-link" href="https://t.me/Thaboycollins">@Thaboycollins</a> on Telegram.</p>
+    </section>
 
-<h2>Terms of use</h2>
-<ul>
-<li>Points are a game feature. They are not money, and they have no cash value unless we clearly say otherwise in a specific reward.</li>
-<li>Cheating, bots, automation, fake accounts or abusing invites and ads is not allowed. We may remove points or suspend accounts that do this.</li>
-<li>Rewards are limited and may change or end at any time.</li>
-<li>The game is provided as is, without guarantees. We may change or stop it at any time.</li>
-</ul>
+    <section class="card" id="terms">
+      <div class="card-head">
+        <span class="num">06</span>
+        <h2>Terms of Use</h2>
+      </div>
+      <ul class="clean-list">
+        <li><strong>Virtual items only:</strong> Points, XP, levels, target skins, power-ups, and lucky chests are virtual in-game items with no cash or monetary value unless explicitly stated for a specific reward.</li>
+        <li><strong>Fair play:</strong> Bots, scripts, modified clients, multi-account farming, or abuse of referrals, tasks, or ads are strictly prohibited and may result in point deductions, reward cancellation, or account suspension.</li>
+        <li><strong>Dynamic availability:</strong> Daily caps, reward amounts, shop items, and partner tasks are limited and may be updated, paused, or discontinued at any time.</li>
+        <li><strong>Service disclaimer:</strong> Target Tap is provided on an "as is" and "as available" basis without warranties. Features, balances, or availability may change during updates or maintenance.</li>
+      </ul>
+    </section>
 
-<h2>Contact</h2>
-<p>Telegram: @Thaboycollins</p>
-<p class="muted">This is a general template and not legal advice. Review it before relying on it.</p>
-</main>
+    <section class="card" id="contact">
+      <div class="card-head">
+        <span class="num">07</span>
+        <h2>Contact &amp; Support</h2>
+      </div>
+      <div class="contact-box">
+        <span>Need help, have questions, or want to request data deletion?</span>
+        <a class="tg-btn" href="https://t.me/Thaboycollins">Message @Thaboycollins</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>Target Tap · Built for Telegram</footer>
+</div>
 </body>
 </html>
