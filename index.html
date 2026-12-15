@@ -367,30 +367,38 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 }
 
 #taskBox{
-  padding:12px;
+  padding:10px 12px 12px;
   overflow:hidden;
 }
 #adsgramTask{
-  display:block;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
   width:100%;
   max-width:100%;
+  min-width:0;
   box-sizing:border-box;
-  padding-right:2px;
+  padding-right:6px;
 }
 #adsgramTask::part(root),
 #adsgramTask::part(container),
 #adsgramTask::part(wrapper),
 #adsgramTask::part(card),
 #adsgramTask::part(content){
+  flex:1 1 auto;
+  min-width:0;
   max-width:100%;
   box-sizing:border-box;
   margin:0;
-  padding-right:0;
+  padding:0;
 }
 #adsgramTask::part(title){
   font-size:13px;
   line-height:1.25;
-  word-break:break-word;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
 }
 #adsgramTask [slot="reward"]{
   display:block;
@@ -400,26 +408,26 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 }
 #adsgramTask [slot="button"],
 #adsgramTask [slot="claim"]{
-  min-width:68px;
-  max-width:78px;
+  min-width:72px;
+  max-width:84px;
   min-height:32px;
-  padding:0 12px;
-  margin:0 2px 0 0;
-  flex-shrink:0;
+  padding:0 14px;
+  margin:0 4px 0 0;
+  flex:0 0 auto;
 }
 #adsgramTask::part(button),
 #adsgramTask::part(claim){
-  margin-right:0;
+  margin-right:4px;
   transform:none;
 }
 
 #v-result .res-actions{
-  margin-top:4px;
-  gap:11px;
-  padding-bottom:14px;
+  margin-top:auto;
+  gap:7px;
+  padding-bottom:4px;
 }
 #v-result .res-actions .btn-link{
-  margin-top:2px;
+  margin-top:0;
 }
 
 </style>
