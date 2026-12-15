@@ -70,6 +70,8 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 .mini{min-height:32px;min-width:78px;padding:0 14px;border-radius:12px;font-weight:700;font-size:12px;color:#3a2400;background:linear-gradient(180deg,#ffe786,#ffbf2e);box-shadow:0 3px 0 #b5810f;white-space:nowrap}
 .mini:active{transform:translateY(2px);box-shadow:0 1px 0 #b5810f}
 .mini:disabled{opacity:.4}
+.mini.coin-price{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.mini.coin-price .i{width:14px;height:14px;flex:none;color:#8a5a00}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
 
 /* ---------- loading and errors ---------- */
@@ -370,30 +372,39 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
   padding:10px 12px 12px;
   overflow:hidden;
 }
+/* Keep the Adsgram widget inside the partner-task card. The host itself
+   must be block-level; flex layout belongs to its internal parts. */
 #adsgramTask{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
+  display:block;
   width:100%;
   max-width:100%;
   min-width:0;
   box-sizing:border-box;
-  padding-right:6px;
+  overflow:hidden;
 }
 #adsgramTask::part(root),
 #adsgramTask::part(container),
 #adsgramTask::part(wrapper),
-#adsgramTask::part(card),
-#adsgramTask::part(content){
-  flex:1 1 auto;
+#adsgramTask::part(card){
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
   min-width:0;
   max-width:100%;
   box-sizing:border-box;
   margin:0;
-  padding:0;
+}
+#adsgramTask::part(content){
+  flex:1 1 0;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+  margin:0;
 }
 #adsgramTask::part(title){
+  min-width:0;
+  max-width:100%;
   font-size:13px;
   line-height:1.25;
   overflow:hidden;
@@ -402,22 +413,24 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 }
 #adsgramTask [slot="reward"]{
   display:block;
+  min-width:0;
   font-size:10.5px;
   line-height:1.25;
   margin-top:2px;
 }
 #adsgramTask [slot="button"],
-#adsgramTask [slot="claim"]{
+#adsgramTask [slot="claim"],
+#adsgramTask::part(button),
+#adsgramTask::part(claim){
+  flex:0 0 auto;
+  width:auto;
   min-width:72px;
   max-width:84px;
   min-height:32px;
-  padding:0 14px;
-  margin:0 4px 0 0;
-  flex:0 0 auto;
-}
-#adsgramTask::part(button),
-#adsgramTask::part(claim){
-  margin-right:4px;
+  padding:0 12px;
+  margin:0;
+  box-sizing:border-box;
+  white-space:nowrap;
   transform:none;
 }
 
@@ -784,8 +797,8 @@ const sHit = c => {
 };
 const sGold = () => [0, 7, 12].forEach((s, i) => note(hz(s + 7), i * .075, .18, .032, "sine"));
 const sHeart = () => { note(440, 0, .13, .03, "sine"); note(660, .09, .18, .028, "sine"); };
-const sMiss = () => { note(150, 0, .11, .045, "sine", { sweep: 105 }); };
-const sDecoy = () => { note(205, 0, .09, .035, "triangle", { sweep: 145 }); note(175, .07, .08, .025, "sine"); };
+const sMiss = () => { note(165, 0, .12, .06, "sine", { sweep: 105 }); };
+const sDecoy = () => { note(205, 0, .09, .05, "triangle", { sweep: 145 }); note(175, .07, .08, .035, "sine"); };
 const sBlock = () => { note(390, 0, .08, .03, "sine"); note(590, .045, .07, .018, "sine"); };
 const sCombo = m => { [0, 4, 7].forEach((s, i) => note(hz(s + 12), i * .03, .34, .04, "triangle")); note(hz(24 + (m % 5)), .1, .25, .03, "sine"); };
 const sTick = sec => note(sec === 1 ? 740 : 560, 0, .055, .018, "sine");
@@ -1324,7 +1337,7 @@ function loadPuShop() {
   Object.keys(PU).forEach(kind => {
     const p = PU[kind], c = el("div", "card pucard");
     const ic = el("div", "bigicon " + p.cls); ic.innerHTML = ico(p.icon, p.icon === "clock" ? "s" : "");
-    const b = el("button", "mini", fmt(p.price));
+    const b = el("button", "mini coin-price"); b.innerHTML = ico("coin") + "<span>" + fmt(p.price) + "</span>";
     b.onclick = async () => {
       b.disabled = true;
       try { const r = await api("shop_powerup", { kind }); setBalance(r.balance); inv[p.k] = r.qty; drawLoadout(); sBonus(); toast(p.n + " added", "ok"); }
@@ -1350,7 +1363,7 @@ async function loadShop() {
     r.items.forEach((it, i) => {
       const c = el("div", "card shopcard"), ic = el("div", "bigicon " + ["gold", "cyan", "pink"][i % 3]); ic.innerHTML = ico("gift", "s");
       const tx = el("div", "tx"); tx.append(el("b", "", it.title), el("small", "", it.description || ""));
-      const b = el("button", "mini", fmt(it.cost)); b.onclick = () => redeem(it);
+      const b = el("button", "mini coin-price"); b.innerHTML = ico("coin") + "<span>" + fmt(it.cost) + "</span>"; b.onclick = () => redeem(it);
       c.append(ic, tx, b); box.appendChild(c);
     });
   } catch (e) { box.appendChild(el("div", "empty", "Couldn't load rewards. Reason: " + e.message)); }
